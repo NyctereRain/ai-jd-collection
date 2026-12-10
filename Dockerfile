@@ -1,7 +1,7 @@
 # 后台服务镜像
 # 采集需要 Chromium（Moka 渲染），所以镜像里装了 chromium；
 # 只想跑 API 的话可以去掉 chromium 那一行，镜像小 300MB。
-FROM python:3.12-slim
+FROM python:3.13-slim
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
