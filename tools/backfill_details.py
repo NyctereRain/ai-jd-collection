@@ -1,11 +1,9 @@
-# -*- coding: utf-8 -*-
 """并发补齐 Moka 系（DeepSeek / Kimi）岗位正文：python tools/backfill_details.py [workers]
 
 Moka 站点必须无头渲染，单页约 35 秒，因此并发拉到 4 路；已渲染过的会命中缓存直接返回。
 """
 from __future__ import annotations
 
-import sqlite3
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed

@@ -6,33 +6,67 @@ on:
   pull_request:
   workflow_dispatch:
 
+# 最小权限：CI 只需要读代码
+permissions:
+  contents: read
+
+# 同一分支的新提交会取消上一次未完成的运行，省额度也避免误导
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  test:
+  lint:
+    name: lint (ruff)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
+      - name: Install ruff
+        run: pip install ruff==0.17.7
+      - name: Ruff check
+        run: ruff check . --output-format=concise
 
+  test:
+    name: test (py${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
       - name: Install deps
-        run: pip install -r requirements.txt
-
-      - name: Byte-compile pipeline & server
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+      - name: Byte-compile
         run: python -m compileall -q pipeline server tools
-
-      - name: Run API tests
-        run: python -m pytest tests -q
-
+      - name: Pytest with coverage
+        run: |
+          python -m pytest -q --maxfail=1 \
+            --cov=pipeline --cov=server \
+            --cov-report=term-missing \
+            --cov-fail-under=45
       - name: Import smoke test
         run: python -c "import server.main; print('app import ok')"
 
   docker:
-    needs: test
-    if: github.ref == 'refs/heads/main'
+    name: docker build
+    needs: [lint, test]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3

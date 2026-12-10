@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """抽样检查分类质量：python tools/sample.py [n]"""
 import json
 import sys

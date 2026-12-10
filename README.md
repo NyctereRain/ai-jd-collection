@@ -1,5 +1,9 @@
 # AI JD Collection
 
+[![CI](https://github.com/NyctereRain/ai-jd-collection/actions/workflows/ci.yml/badge.svg)](https://github.com/NyctereRain/ai-jd-collection/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)
+![Coverage](https://img.shields.io/badge/coverage-65%25-brightgreen)
+
 持续采集**中美头部 AI 公司**的公开招聘信息（JD），统一解析为职能、级别、技能与地域，产出可筛选、可对比的市场结构统计。交付为静态站点（橙色主题）+ 可选的后台控制台。
 
 > 数据全部来自公司官方招聘系统（ATS）的公开接口，不使用第三方招聘平台，不绕过登录或验证。
@@ -159,9 +163,32 @@ site/assets/app.css      ← 组件层，只允许 var(--token)
 - 扩技能词典：改 `SKILLS`（正则 + 显示名），重建索引后即生效。
 - 换指标：`pipeline/export.py` 的聚合段，前端只消费 `insights.json` 的字段。
 
+## 开发与测试
+
+```bash
+make dev      # venv + 运行/开发依赖
+make lint     # ruff check（CI 同款规则）
+make test     # pytest
+make cov      # 覆盖率报告（CI 门槛 45%，当前 65%）
+```
+
+当前 **88 个用例**，覆盖：
+
+| 模块 | 测什么 |
+|---|---|
+| `test_classify.py` | 职能族判定（标题优先、文案岗不误判）、级别顺序、技能抽取上限、年限与薪资解析 |
+| `test_db.py` | 插入 / 幂等 / 内容变更检测 / 缺席关闭 / 复现重开 |
+| `test_analyze.py` | 首轮基线回退到 `published_at`、`first_seen` 口径、关闭统计、周报模板 |
+| `test_runner.py` | 心跳租约、僵尸判定、重置、日志 tail、状态原子写 |
+| `test_api.py` | 鉴权、CSRF、限流隔离、作业并发与终态、指标与探针 |
+| `test_request_id.py` | 白名单校验、清洗、非法 ID 重置 |
+| `test_export.py` / `test_net.py` | 城市归一、交错取样、直连/代理路由、浏览器探测 |
+
+`pipeline/sources.py` 是纯网络适配器（每个函数都要打外部站点），不在覆盖率口径内，靠采集时的人工抽检。
+
 ## 版本管理
 
-已初始化为 git 仓库（`main` 分支）。**只版本化代码与文档**，`data/` 与 `site/data/`（约 180 MB 的 SQLite、原始快照、导出 JSON）在 `.gitignore` 中排除——它们可由 `.\refresh.ps1` 完全重建，且每天都会变。
+**只版本化代码与文档**，`data/` 与 `site/data/`（约 180 MB 的 SQLite、原始快照、导出 JSON）在 `.gitignore` 中排除——它们可由 `.\refresh.ps1` 完全重建，且每天都会变。
 
 ```powershell
 git log --oneline          # 查看提交

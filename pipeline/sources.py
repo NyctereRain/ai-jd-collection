@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """各招聘源适配器：统一输出规范化岗位字典。
 
 输出字段：
@@ -37,7 +36,7 @@ def strip_html(raw: str | None) -> str:
 
 def iso_from_ms(ms) -> str:
     try:
-        return dt.datetime.fromtimestamp(int(ms) / 1000, dt.timezone.utc).isoformat()
+        return dt.datetime.fromtimestamp(int(ms) / 1000, dt.UTC).isoformat()
     except Exception:                       # noqa: BLE001
         return ""
 
@@ -49,7 +48,7 @@ def iso_from_str(s) -> str:
     m = re.match(r"(\d{4})[-/年](\d{1,2})[-/月](\d{1,2})", s)
     if m:
         y, mo, d = (int(x) for x in m.groups())
-        return dt.datetime(y, mo, d, tzinfo=dt.timezone.utc).isoformat()
+        return dt.datetime(y, mo, d, tzinfo=dt.UTC).isoformat()
     return ""
 
 
@@ -312,7 +311,7 @@ def _block_lines(block: str) -> list[str]:
 
 
 def fetch_moka(company: dict) -> list[dict]:
-    from . import render                                        # 延迟导入，避免无浏览器时影响其他源
+    from . import render  # 延迟导入，避免无浏览器时影响其他源
 
     page = render.cached_dump(company["careers"], company["slug"], "list")
     anchors = list(JOB_LINK_RE.finditer(page))

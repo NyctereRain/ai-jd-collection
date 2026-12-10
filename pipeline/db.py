@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """SQLite 存储：原始岗位、上下线状态、每次采集的运行记录。"""
 from __future__ import annotations
 

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """规则分类器：职能族 / 级别 / 技能 / 年限 / 薪资区间。
 
 不依赖 LLM：可离线复算、零成本、结果可解释。
@@ -19,7 +18,7 @@ FAMILY_RULES: dict[str, str] = {
     "research": (r"research scientist|research engineer|researcher|research lead|研究科学家|研究员|"
                  r"研究工程师|科学家|研究实习|research intern|phd|博后|postdoc|"
                  r"\bresearch\b(?!/ engineer)"),
-    "ml": (r"machine learning|ml engineer|\bml\b|算法工程师|算法专家|算法研究员|大模型|llm|"
+    "ml": (r"machine learning|机器学习|深度学习|ml engineer|\bml\b|算法工程师|算法专家|算法研究员|大模型|llm|"
            r"多模态|计算机视觉|自然语言|语音|推荐算法|搜索算法|广告算法|模型训练|预训练|"
            r"reinforcement learning|alignment|interpretability|evals? engineer|研究型"),
     "infra": (r"infrastructure|infra\b|platform engineer|平台|基础设施|分布式|存储|网络|"

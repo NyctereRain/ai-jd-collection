@@ -1,7 +1,2 @@
-# 后台服务依赖（生产）
 fastapi==0.166.0
 uvicorn[standard]==0.56.0
-
-# 测试与开发
-pytest==9.2.0
-httpx==0.29.0

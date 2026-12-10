@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """刷新任务：把采集/导出/分析串成一次可观测的后台作业。
 
 关键点（也是这套后端的核心教学点）：
@@ -32,7 +31,7 @@ STEPS = {
 
 
 def _now() -> str:
-    return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    return dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
 
 
 HEARTBEAT_STALE_S = 90           # 心跳超过这个时长视为僵尸任务
@@ -75,7 +74,7 @@ def tail(lines: int = 200) -> list[str]:
     log = state.get("log")
     if not log or not Path(log).exists():
         return []
-    with open(log, "r", encoding="utf-8", errors="replace") as f:
+    with open(log, encoding="utf-8", errors="replace") as f:
         return f.readlines()[-lines:]
 
 
@@ -88,7 +87,7 @@ def is_running() -> bool:
     if state.get("status") != "running":
         return False
     hb = _ts(state.get("heartbeat") or state.get("started_at"))
-    return (dt.datetime.now(dt.timezone.utc).timestamp() - hb) < HEARTBEAT_STALE_S
+    return (dt.datetime.now(dt.UTC).timestamp() - hb) < HEARTBEAT_STALE_S
 
 
 def reset(reason: str = "manual reset") -> dict:

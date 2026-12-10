@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """HTTP 层：国内直连 / 境外走代理，自动降级，限速与重试。"""
 from __future__ import annotations
 

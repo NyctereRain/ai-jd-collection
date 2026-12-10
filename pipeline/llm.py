@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """DeepSeek 客户端：OpenAI 兼容协议 + token 账本 + 月度预算刹车。
 
 设计原则：
@@ -11,7 +10,6 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
-from pathlib import Path
 
 from . import config, net
 
@@ -69,7 +67,7 @@ def _record(purpose: str, usage: dict) -> dict:
     led["output_tokens"] += tout
     led["cost_cny"] = round(led["cost_cny"] + cost, 4)
     led["budget_cny"] = BUDGET_CNY
-    led["updated_at"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    led["updated_at"] = dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
     bucket = led["by_purpose"].setdefault(purpose, {"calls": 0, "input_tokens": 0,
                                                     "output_tokens": 0, "cost_cny": 0.0})
     bucket["calls"] += 1

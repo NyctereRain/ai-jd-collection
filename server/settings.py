@@ -1,10 +1,9 @@
-# -*- coding: utf-8 -*-
 """后台服务配置：全部来自环境变量 / .env，不在代码里写死任何密钥。"""
 from __future__ import annotations
 
 import os
 
-from pipeline import config as pipeline_config   # 触发 .env 载入
+from pipeline import config as pipeline_config  # 触发 .env 载入
 
 ROOT = pipeline_config.ROOT
 DATA = pipeline_config.DATA_DIR

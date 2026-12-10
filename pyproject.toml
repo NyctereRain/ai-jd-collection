@@ -1,0 +1,21 @@
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = [".venv", "data", "site/data"]
+
+[tool.ruff.lint]
+# 只保留能抓真问题的规则：语法/未使用/导入顺序/现代写法/常见 bug
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+ignore = [
+    "E501",   # 行宽交给 formatter
+    "B008",   # FastAPI 的 Depends() 写在默认参数里是惯例
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.coverage.run]
+source = ["pipeline", "server"]
+# sources.py 是纯网络适配器：每个函数都要真实打外部站点，靠采集时的人工抽检覆盖
+omit = ["pipeline/sources.py"]

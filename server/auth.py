@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """鉴权：密码校验（PBKDF2）+ 签名会话 Cookie + CSRF 校验。
 
 刻意不用 JWT 库：会话就是一个「HMAC 签名的 JSON」，方便看清 cookie 认证的本质。
@@ -93,9 +92,9 @@ def current_admin(request: Request) -> dict:
     CSRF 校验必须放在最前面：它是"请求形状"检查，与"你是谁"无关。
     否则任何提前 return 的旁路（如开发后门）都会顺带把 CSRF 一起跳过。
     """
-    if request.method not in SAFE_METHODS:
-        if request.headers.get("x-requested-with", "") != "fetch":
-            raise HTTPException(status_code=403, detail="缺少 CSRF 头 X-Requested-With")
+    if (request.method not in SAFE_METHODS
+            and request.headers.get("x-requested-with", "") != "fetch"):
+        raise HTTPException(status_code=403, detail="缺少 CSRF 头 X-Requested-With")
 
     if settings.DEV_NO_AUTH and request.client and request.client.host in {"127.0.0.1", "::1"}:
         return {"sub": "dev", "via": "dev-no-auth"}          # 仅本地开发

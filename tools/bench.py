@@ -1,6 +1,9 @@
-# -*- coding: utf-8 -*-
 """出口链路基准测试：直连 vs 本地代理（127.0.0.1:10809）。"""
-import json, statistics, time, urllib.request, urllib.error, ssl
+import ssl
+import statistics
+import time
+import urllib.error
+import urllib.request
 
 UA_MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 UA_WIN = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
@@ -47,7 +50,7 @@ def bench(use_proxy, rounds=5):
         for _ in range(rounds):
             try:
                 times.append(fetch(url, method, ua, body, use_proxy))
-            except Exception as e:
+            except Exception:
                 fails += 1
         if times:
             p50 = statistics.median(times)

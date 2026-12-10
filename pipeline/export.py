@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """导出前端数据：site/data/jobs.json / insights.json / meta.json"""
 from __future__ import annotations
 
@@ -56,19 +55,19 @@ def interleave(jobs: list[dict], limit: int = 0) -> list[dict]:
 
 
 def iso_now() -> str:
-    return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    return dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
 
 
 def main() -> None:
     rows = db.open_postings()
     jobs = [classify.enrich(r) for r in rows]
-    now = dt.datetime.now(dt.timezone.utc)
+    now = dt.datetime.now(dt.UTC)
 
     def days_since(iso: str) -> int | None:
         try:
             t = dt.datetime.fromisoformat(iso.replace("Z", "+00:00"))
             if t.tzinfo is None:
-                t = t.replace(tzinfo=dt.timezone.utc)
+                t = t.replace(tzinfo=dt.UTC)
             return (now - t).days
         except Exception:                        # noqa: BLE001
             return None

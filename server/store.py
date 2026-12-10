@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """只读数据访问层：把 SQLite 与导出文件包装成后台需要的视图。"""
 from __future__ import annotations
 
@@ -12,7 +11,7 @@ from . import settings
 
 
 def _iso_now() -> str:
-    return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    return dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
 
 
 def _age_seconds(iso: str | None) -> int | None:
@@ -21,14 +20,14 @@ def _age_seconds(iso: str | None) -> int | None:
     try:
         t = dt.datetime.fromisoformat(iso.replace("Z", "+00:00"))
         if t.tzinfo is None:
-            t = t.replace(tzinfo=dt.timezone.utc)
-        return int((dt.datetime.now(dt.timezone.utc) - t).total_seconds())
+            t = t.replace(tzinfo=dt.UTC)
+        return int((dt.datetime.now(dt.UTC) - t).total_seconds())
     except ValueError:
         return None
 
 
 def counts() -> dict:
-    since = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=7)).isoformat(timespec="seconds")
+    since = (dt.datetime.now(dt.UTC) - dt.timedelta(days=7)).isoformat(timespec="seconds")
     with db.connect() as conn:
         open_n = conn.execute("SELECT COUNT(*) FROM postings WHERE status='open'").fetchone()[0]
         total = conn.execute("SELECT COUNT(*) FROM postings").fetchone()[0]

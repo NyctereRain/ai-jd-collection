@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """对比分析：算增量 → 可选 LLM 叙述 → 产出周报。
 
 用法：
@@ -16,8 +15,7 @@ import argparse
 import datetime as dt
 import json
 import os
-from collections import Counter, defaultdict
-from pathlib import Path
+from collections import Counter
 
 from . import classify, config, db, llm
 
@@ -30,13 +28,13 @@ def _parse(iso: str | None) -> dt.datetime | None:
         return None
     try:
         t = dt.datetime.fromisoformat(iso.replace("Z", "+00:00"))
-        return t if t.tzinfo else t.replace(tzinfo=dt.timezone.utc)
+        return t if t.tzinfo else t.replace(tzinfo=dt.UTC)
     except ValueError:
         return None
 
 
 def build_stats(days: int) -> dict:
-    now = dt.datetime.now(dt.timezone.utc)
+    now = dt.datetime.now(dt.UTC)
     since = now - dt.timedelta(days=days)
     rows = db.all_postings()
     open_rows = [r for r in rows if r.get("status") == "open"]

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """pytest 共享配置：必须在导入 server 之前设置环境变量。"""
 import os
 import sys

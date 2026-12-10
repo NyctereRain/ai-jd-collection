@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """后台服务 API 测试：鉴权、CSRF、健康检查、指标。"""
 from fastapi.testclient import TestClient
 

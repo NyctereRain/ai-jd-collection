@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """全局配置：公司清单、采集参数、技能词典。"""
 import os
 from pathlib import Path
@@ -41,7 +40,7 @@ USER_AGENT_MAC = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/5
 
 # 国内域名直连（代理绕行反而更慢）
 DIRECT_HOSTS = (
-    "tencent.com", "bytedance.com", "alibaba.com", "feishu.cn",
+    "tencent.com", "bytedance.com", "alibaba.com", "feishu.cn", "mokahr.com",
     "zhipuai.cn", "minimaxi.com", "kimi.com", "baidu.com", "deepseek.com",
 )
 

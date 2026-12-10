@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """采集入口：python -m pipeline.collect [slug ...]"""
 from __future__ import annotations
 
@@ -11,7 +10,9 @@ import traceback
 
 from . import config, db, net, sources
 
-NOW = lambda: dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+
+def NOW() -> str:
+    return dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
 
 
 def main(only: list[str] | None = None) -> int:

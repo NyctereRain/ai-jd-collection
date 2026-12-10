@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """极简指标：进程内计数器 + Prometheus 文本输出。
 
 不引 prometheus_client，是为了看清「指标就是一组带标签的计数器」这件事。
