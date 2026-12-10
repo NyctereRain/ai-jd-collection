@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>控制台 · AI JD Collection</title>
+<link rel="stylesheet" href="/assets/tokens.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">AI JD<span>控制台</span></div>
+  <span class="pill" id="status-pill">加载中</span>
+  <div class="spacer"></div>
+  <span class="pill" id="cost-pill">本月 ¥0.00</span>
+  <button class="btn" id="logout" type="button">退出</button>
+</header>
+
+<main>
+  <section class="kpis">
+    <div class="kpi"><div class="label">在招岗位</div><div class="value" id="k-open">–</div><div class="hint" id="k-open-hint">—</div></div>
+    <div class="kpi"><div class="label">覆盖公司</div><div class="value" id="k-companies">–</div><div class="hint">19 个数据源</div></div>
+    <div class="kpi"><div class="label">近 7 天新增</div><div class="value" id="k-new">–</div><div class="hint">按首次发现</div></div>
+    <div class="kpi"><div class="label">本月 LLM 花费</div><div class="value" id="k-cost">–</div><div class="bar"><i id="k-budget" style="width:0%"></i></div></div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <header>
+        <h2>运行</h2>
+        <span class="sub" id="run-sub">—</span>
+      </header>
+      <div class="row" style="margin-bottom:12px">
+        <button class="btn solid" id="refresh-btn" type="button">立即刷新</button>
+        <button class="btn" id="reset-btn" type="button" title="进程被杀后状态会停在 running，用它恢复">强制重置</button>
+        <label class="check"><input type="checkbox" id="step-collect" checked>采集</label>
+        <label class="check"><input type="checkbox" id="step-export" checked>导出</label>
+        <label class="check"><input type="checkbox" id="step-analyze" checked>分析</label>
+        <label class="check"><input type="checkbox" id="use-llm" checked>用 LLM</label>
+      </div>
+      <pre class="log" id="log">（暂无日志，点「立即刷新」或等待定时任务）</pre>
+    </div>
+
+    <div class="card">
+      <header>
+        <h2>数据新鲜度</h2>
+        <span class="sub">导出文件 mtime</span>
+      </header>
+      <table>
+        <thead><tr><th>文件</th><th class="num">大小</th><th>更新时间</th></tr></thead>
+        <tbody id="freshness"><tr><td colspan="3" class="empty">加载中…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <header>
+        <h2>运行历史</h2>
+        <span class="sub">最近 15 次</span>
+      </header>
+      <table>
+        <thead><tr><th>开始</th><th class="num">新增</th><th class="num">变更</th><th class="num">关闭</th><th>源</th><th class="num">耗时</th></tr></thead>
+        <tbody id="runs"><tr><td colspan="6" class="empty">加载中…</td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <header>
+        <h2>成本台账</h2>
+        <span class="sub" id="cost-sub">—</span>
+      </header>
+      <table>
+        <thead><tr><th>用途</th><th class="num">调用</th><th class="num">输入</th><th class="num">输出</th><th class="num">费用</th></tr></thead>
+        <tbody id="cost"><tr><td colspan="5" class="empty">加载中…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <header>
+      <h2>源健康</h2>
+      <span class="sub">最近 10 次运行中的失败次数</span>
+    </header>
+    <table>
+      <thead><tr><th>数据源</th><th class="num">失败</th><th class="num">窗口</th></tr></thead>
+      <tbody id="health"><tr><td colspan="3" class="empty">加载中…</td></tr></tbody>
+    </table>
+  </section>
+</main>
+
+<script src="admin.js"></script>
+</body>
+</html>

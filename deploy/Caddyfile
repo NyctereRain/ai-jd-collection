@@ -1,0 +1,54 @@
+# AI JD Collection — 站点 + 后台反代（单机 VPS 版）
+# 依赖：Caddy 2.x；uvicorn 监听 127.0.0.1:8000（见 deploy/aijd-api.service）
+# 占位符由 install.sh 用 sed 替换
+
+{$AIJD_DOMAIN} {
+	encode zstd gzip
+
+	# ---------- 后台 API：只反代这两个前缀 ----------
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8000 {
+			# 双 ID 隔离：外部 ID 留作对账，内部链路用网关生成的 ID
+			header_up X-Client-Request-ID {http.request.header.X-Request-ID}
+			header_up X-Request-ID {http.request.uuid}
+		}
+	}
+
+	handle /admin/* {
+		reverse_proxy 127.0.0.1:8000 {
+			header_up X-Client-Request-ID {http.request.header.X-Request-ID}
+			header_up X-Request-ID {http.request.uuid}
+		}
+	}
+
+	# ---------- 静态站：其余全部走磁盘 ----------
+	handle {
+		root * {$AIJD_ROOT:/var/www/ai-jd}
+
+		# 数据文件更新频繁，缓存 60 秒；HTML/JS/CSS 走 5 分钟
+		@data path /data/*
+		header @data Cache-Control "public, max-age=60"
+
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=300"
+
+		try_files {path} {path}/ /index.html
+		file_server
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options SAMEORIGIN
+		Referrer-Policy strict-origin-when-cross-origin
+		# 首次部署先不要开 HSTS，确认 HTTPS 一切正常后再打开
+		# Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	}
+
+	log {
+		output file /var/log/caddy/aijd.log {
+			roll_size 10mb
+			roll_keep 3
+		}
+		format json
+	}
+}

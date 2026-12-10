@@ -1,0 +1,38 @@
+# AI JD Collection — 后台 API 常驻服务
+# 安装位置：/etc/systemd/system/aijd-api.service
+# 监听 127.0.0.1:8000，由 Caddy 反代，不直接暴露公网
+
+[Unit]
+Description=AI JD Collection Admin API (uvicorn)
+Documentation=file:///opt/ai-jd-collection/docs/03-deploy.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=aijd
+Group=aijd
+WorkingDirectory=/opt/ai-jd-collection
+EnvironmentFile=/etc/aijd.env
+Environment=PYTHONIOENCODING=utf-8
+Environment=HOME=/home/aijd
+
+ExecStart=/opt/ai-jd-collection/.venv/bin/python -m uvicorn server.main:app \
+    --host 127.0.0.1 --port 8000 \
+    --proxy-headers --forwarded-allow-ips=127.0.0.1
+Restart=always
+RestartSec=3
+TimeoutStopSec=20
+
+StandardOutput=append:/var/log/aijd/api.log
+StandardError=append:/var/log/aijd/api.log
+
+# ---- 基础加固（systemd 沙箱）----
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/ai-jd-collection/data /opt/ai-jd-collection/site
+
+[Install]
+WantedBy=multi-user.target

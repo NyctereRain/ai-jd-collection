@@ -1,0 +1,15 @@
+# AI JD Collection — 定时器
+# 安装位置：/etc/systemd/system/aijd-refresh.timer
+# 启用：sudo systemctl enable --now aijd-refresh.timer
+
+[Unit]
+Description=每天 08:30 触发 AI JD 采集
+
+[Timer]
+OnCalendar=*-*-* 08:30:00
+Persistent=true
+RandomizedDelaySec=600
+Unit=aijd-refresh.service
+
+[Install]
+WantedBy=timers.target

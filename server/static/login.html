@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登录 · AI JD 控制台</title>
+<link rel="stylesheet" href="/assets/tokens.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div class="login-wrap">
+  <form class="login-card" id="form">
+    <h1>AI JD 控制台</h1>
+    <p>内部运维入口 · 输入管理密码</p>
+    <div class="field">
+      <label for="pwd">Password</label>
+      <input id="pwd" type="password" name="password" autocomplete="current-password" autofocus required>
+    </div>
+    <button class="btn solid block" id="submit" type="submit">登录</button>
+    <div class="error" id="err"></div>
+  </form>
+</div>
+<script>
+const form = document.getElementById('form');
+const err = document.getElementById('err');
+const btn = document.getElementById('submit');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  err.style.display = 'none';
+  btn.disabled = true; btn.textContent = '登录中…';
+  try {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'fetch' },
+      body: JSON.stringify({ password: document.getElementById('pwd').value }),
+    });
+    if (res.ok) { location.href = '/admin/'; return; }
+    const data = await res.json().catch(() => ({}));
+    err.textContent = data.detail || ('登录失败（HTTP ' + res.status + '）');
+  } catch (_) {
+    err.textContent = '网络错误，服务是否在运行？';
+  } finally {
+    err.style.display = 'block';
+    btn.disabled = false; btn.textContent = '登录';
+  }
+});
+</script>
+</body>
+</html>

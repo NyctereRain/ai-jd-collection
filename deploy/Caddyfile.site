@@ -1,0 +1,48 @@
+# 站点 + 后台反向代理（docker compose 用）
+# 域名由环境变量 AIJD_DOMAIN 提供；没配时退回 :80 便于本地验证
+{$AIJD_DOMAIN:localhost} {
+	encode zstd gzip
+
+	# 后台 API 与页面全部交给容器内的 FastAPI
+	handle /api/* {
+		reverse_proxy api:8000 {
+			# 双 ID 隔离：客户端传来的 ID 只留作对账，内部链路一律用网关生成的 ID
+			header_up X-Client-Request-ID {http.request.header.X-Request-ID}
+			header_up X-Request-ID {http.request.uuid}
+		}
+	}
+	handle /admin/* {
+		reverse_proxy api:8000 {
+			header_up X-Client-Request-ID {http.request.header.X-Request-ID}
+			header_up X-Request-ID {http.request.uuid}
+		}
+	}
+	handle /assets/* {
+		reverse_proxy api:8000 {
+			header_up X-Client-Request-ID {http.request.header.X-Request-ID}
+			header_up X-Request-ID {http.request.uuid}
+		}
+	}
+
+	# 其余是静态站
+	handle {
+		root * /srv/site
+		@data path /data/*
+		header @data Cache-Control "public, max-age=60"
+		try_files {path} {path}/ /index.html
+		file_server
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options SAMEORIGIN
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+
+	log {
+		output file /data/aijd-access.log {
+			roll_size 10mb
+			roll_keep 3
+		}
+	}
+}

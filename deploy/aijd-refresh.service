@@ -1,0 +1,31 @@
+# AI JD Collection — 每日刷新任务
+# 安装位置：/etc/systemd/system/aijd-refresh.service
+# 依赖：/etc/aijd.env（含 DEEPSEEK_API_KEY，权限 600）
+
+[Unit]
+Description=AI JD Collection 每日采集与分析
+Documentation=file:///opt/ai-jd-collection/docs/03-deploy.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=aijd
+Group=aijd
+WorkingDirectory=/opt/ai-jd-collection
+EnvironmentFile=/etc/aijd.env
+Environment=PYTHONIOENCODING=utf-8
+Environment=HOME=/home/aijd
+
+ExecStart=/opt/ai-jd-collection/deploy/refresh.sh
+TimeoutStartSec=3600
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=6
+
+# 失败时留日志，不进 journal 也能查
+StandardOutput=append:/var/log/aijd/refresh.log
+StandardError=append:/var/log/aijd/refresh.log
+
+[Install]
+WantedBy=multi-user.target
