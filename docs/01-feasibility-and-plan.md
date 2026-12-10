@@ -175,7 +175,7 @@ runs(id, started_at, finished_at, stats_json, errors_json)   -- 每次采集的�
 | 方案 | 组成 | 月成本 | 大陆访问 | 适合 |
 |---|---|---|---|---|
 | **A. 零成本** | GitHub Actions（采集+重建）+ Cloudflare Pages（托管）+ `*.pages.dev` | **¥0** | 一般（偶发慢） | 先跑起来，验证价值 |
-| **B. 轻产品**（推荐） | A + 自有域名 + LLM API + Cloudflare 缓存 | **¥30–100** | 一般偏慢 | 想对外分享、写进简历 |
+| **B. 轻产品**（推荐） | A + 自有域名 + LLM API + Cloudflare 缓存 | **¥30–100** | 一般偏慢 | 想对外分享 |
 | **C. 稳定自托管** | 香港/新加坡轻量服务器（¥24–60）+ 域名 + Cloudflare 代理 + 可选 Playwright | **¥60–150** | 较好 | 要抓中国公司 / 需要兜底渲染 |
 
 **关于服务器**：MVP 不需要。只有两种情况才需要：① 抓 Google/Meta/字节这类无公开接口的站（需要 Playwright + 稳定出口 IP）；② GitHub Actions 的 cron 延迟让你无法接受（实测 cron 常延迟 10–30 分钟，public repo 连续 60 天无提交会**自动停用** scheduled workflow——这是最容易踩的坑，替代方案是 Cloudflare Workers Cron Triggers）。
