@@ -1,51 +1,75 @@
-# AI JD Collection — 站点 + 后台反代（单机 VPS 版）
-# 依赖：Caddy 2.x；uvicorn 监听 127.0.0.1:8000（见 deploy/aijd-api.service）
-# 占位符由 install.sh 用 sed 替换
+# AI JD Collection — 源站 + 控制台（VPS 版）
+#
+# 两个入口，都不对公网用户直接暴露：
+#
+#   {$AIJD_ORIGIN_HOST}   ← Cloudflare Pages Function 回源
+#                           只放 /jd/ 与 /data/，必须带 X-Origin-Secret
+#   {$AIJD_ADMIN_HOST}    ← 自己的控制台，按 IP 白名单放行
+#
+# 环境变量来自 /etc/aijd.env（install.sh 会配好 systemd drop-in）。
+# 变量缺失时 Caddy 会拒绝启动，这是有意的：宁可起不来，也不要裸奔。
 
-{$AIJD_DOMAIN} {
+{$AIJD_ORIGIN_HOST} {
 	encode zstd gzip
 
-	# ---------- 后台 API：只反代这两个前缀 ----------
-	handle /api/* {
-		reverse_proxy 127.0.0.1:8000 {
-			# 双 ID 隔离：外部 ID 留作对账，内部链路用网关生成的 ID
-			header_up X-Client-Request-ID {http.request.header.X-Request-ID}
-			header_up X-Request-ID {http.request.uuid}
-		}
-	}
+	# Pages Function 注入的共享密钥；缺了直接 403
+	@no_secret not header X-Origin-Secret {$AIJD_ORIGIN_SECRET}
+	respond @no_secret "forbidden" 403
 
-	handle /admin/* {
-		reverse_proxy 127.0.0.1:8000 {
-			header_up X-Client-Request-ID {http.request.header.X-Request-ID}
-			header_up X-Request-ID {http.request.uuid}
-		}
-	}
+	root * {$AIJD_ROOT:/var/www/ai-jd}
 
-	# ---------- 静态站：其余全部走磁盘 ----------
-	handle {
-		root * {$AIJD_ROOT:/var/www/ai-jd}
-
-		# 数据文件更新频繁，缓存 60 秒；HTML/JS/CSS 走 5 分钟
-		@data path /data/*
-		header @data Cache-Control "public, max-age=60"
-
-		@assets path /assets/*
-		header @assets Cache-Control "public, max-age=300"
-
-		try_files {path} {path}/ /index.html
+	handle /data/* {
+		# 数据每天更新一次，边缘缓存 60 秒足够挡住突发
+		header Cache-Control "public, max-age=0, s-maxage=60"
 		file_server
+	}
+
+	handle /jd/* {
+		header Cache-Control "public, max-age=0, s-maxage=60"
+		file_server
+	}
+
+	# 除上面两个前缀外，源站什么都不提供（/api、/admin 不会从这里出去）
+	respond 404
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Robots-Tag "noindex"
+	}
+
+	log {
+		output file /var/log/caddy/aijd-origin.log {
+			roll_size 10mb
+			roll_keep 3
+		}
+		format json
+	}
+}
+
+{$AIJD_ADMIN_HOST} {
+	encode zstd gzip
+
+	# 控制台只给白名单 IP；默认值是一个不可路由的占位地址，等于默认关闭
+	@blocked not remote_ip {$AIJD_ADMIN_ALLOW}
+	respond @blocked "forbidden" 403
+
+	reverse_proxy 127.0.0.1:8000 {
+		# 双 ID 隔离：外部 ID 留作对账，内部链路用网关生成的 ID
+		header_up X-Client-Request-ID {http.request.header.X-Request-ID}
+		header_up X-Request-ID {http.request.uuid}
 	}
 
 	header {
 		X-Content-Type-Options nosniff
-		X-Frame-Options SAMEORIGIN
+		X-Frame-Options DENY
 		Referrer-Policy strict-origin-when-cross-origin
-		# 首次部署先不要开 HSTS，确认 HTTPS 一切正常后再打开
+		X-Robots-Tag "noindex, nofollow"
+		# 首次部署确认 HTTPS 正常后再打开 HSTS
 		# Strict-Transport-Security "max-age=31536000; includeSubDomains"
 	}
 
 	log {
-		output file /var/log/caddy/aijd.log {
+		output file /var/log/caddy/aijd-admin.log {
 			roll_size 10mb
 			roll_keep 3
 		}
