@@ -3,289 +3,144 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI JD Collection · 头部 AI 公司招聘观察</title>
-<meta name="description" content="持续采集头部 AI 公司公开招聘信息，按职能、级别、技能与地域做结构化统计。">
-<link rel="stylesheet" href="assets/tokens.css?v=20261211">
-<link rel="stylesheet" href="assets/app.css?v=20261212">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23FF5C1A'/><path d='M30 66V34h10v32zm16 0V46h10v20zm16 0V26h10v40z' fill='%23fff'/></svg>">
+<title>NyctereRain · 个人主页</title>
+<meta name="description" content="后端与数据工程、AI 应用与工具。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%231b1a16'/><text x='50' y='66' font-size='48' fill='%23f5efe7' text-anchor='middle' font-family='Georgia'>N</text></svg>">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/components.css">
+<link rel="stylesheet" href="assets/home.css">
 </head>
 <body>
 
-<header class="topbar">
-  <div class="wrap topbar-inner">
-    <a class="brand" href="#top">
-      <span class="brand-mark" aria-hidden="true">
-        <span></span><span></span><span></span>
-      </span>
-      <span class="brand-text">AI JD<span class="brand-sub">Collection</span></span>
-    </a>
-    <nav class="nav">
-      <a href="#overview">总览</a>
-      <a href="#jobs">岗位库</a>
-      <a href="#skills">技能</a>
-      <a href="#structure">级别与地域</a>
-      <a href="#sources">数据源</a>
-    </nav>
-    <div class="freshness" id="freshness">
-      <span class="dot"></span><span id="freshness-text">加载中…</span>
-    </div>
+<nav class="c-nav">
+  <a class="c-nav__brand" href="/">
+    <span class="c-nav__mark">N</span>
+    NyctereRain
+  </a>
+  <div class="c-nav__links">
+    <a class="c-nav__link" href="#work">Work</a>
+    <a class="c-nav__link" href="#about">About</a>
+    <a class="c-nav__link" href="#contact">Contact</a>
+    <a class="c-nav__link" href="/jd/">AI JD →</a>
   </div>
-</header>
+</nav>
 
-<main id="top">
+<main>
 
-  <!-- ================= HERO ================= -->
-  <section class="hero">
-    <div class="hero-glow" aria-hidden="true"></div>
-    <div class="wrap hero-inner">
-      <p class="eyebrow">LIVE JOB MARKET · 公开数据 · 每日刷新</p>
-      <h1>看清 AI 公司<br><em>到底在招什么人</em></h1>
-      <p class="lede">
-        从 <span id="hero-companies">19</span> 家头部 AI 公司的招聘系统直接采集职位描述，
-        统一解析为职能、级别、技能与地域，持续观察招聘结构的变化。
-        不抓第三方平台，只读公司自己的公开招聘接口。
-      </p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#jobs">浏览岗位<span class="arrow" aria-hidden="true">→</span></a>
-        <a class="btn btn-ghost" href="#skills">看技能分布</a>
-      </div>
+  <!-- ============ HERO ============ -->
+  <header class="home-hero wrap">
+    <p class="c-eyebrow" data-reveal>
+      <span class="c-eyebrow__num">00</span> Software · Data · AI tools
+    </p>
 
-      <div class="kpis" id="kpis">
-        <div class="kpi"><div class="kpi-value" data-kpi="total">–</div><div class="kpi-label">在招岗位</div></div>
-        <div class="kpi"><div class="kpi-value" data-kpi="companies">–</div><div class="kpi-label">覆盖公司</div></div>
-        <div class="kpi"><div class="kpi-value" data-kpi="cities">–</div><div class="kpi-label">覆盖城市</div></div>
-        <div class="kpi"><div class="kpi-value" data-kpi="new7">–</div><div class="kpi-label">近 7 天新增</div></div>
-      </div>
+    <!-- 把 NyctereRain 换成你要展示的名字 -->
+    <h1 class="home-hero__name" data-reveal>NyctereRain</h1>
+
+    <p class="home-hero__tagline" data-reveal>
+      写后端与数据管道，也做能跑起来的小工具。
+      关注 AI 时代的工程实践与人的位置。
+    </p>
+
+    <div class="home-hero__meta" data-reveal>
+      <a class="c-btn" href="/jd/">AI JD Collection <span aria-hidden="true">→</span></a>
+      <a class="c-btn c-btn--ghost" href="mailto:hello@example.com">hello@example.com</a>
     </div>
-  </section>
 
-  <!-- ================= OVERVIEW ================= -->
-  <section id="overview" class="section">
-    <div class="wrap">
-      <div class="section-head">
+    <div class="home-hero__scroll" aria-hidden="true">Scroll</div>
+  </header>
+
+  <!-- ============ WORK ============ -->
+  <section id="work" class="section wrap">
+    <p class="c-eyebrow" data-reveal><span class="c-eyebrow__num">01</span> Selected work</p>
+
+    <div class="work" style="margin-top: var(--space-10)">
+      <!-- 项目一：AI JD Collection（真实存在） -->
+      <a class="work__item" href="/jd/" data-reveal>
+        <span class="work__index">001</span>
         <div>
-          <p class="eyebrow">01 / 市场结构</p>
-          <h2>谁在扩张，扩张在哪个方向</h2>
-        </div>
-        <p class="section-note">按当前在招岗位统计。职能由标题 + 部门 + 正文关键词加权判定，单条置信度可在详情中查看。</p>
-      </div>
-
-      <div class="grid-2">
-        <div class="panel">
-          <div class="panel-head">
-            <h3>公司招聘规模</h3>
-            <span class="panel-sub">Top companies by open roles</span>
-          </div>
-          <div class="bars" id="company-bars"></div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-head">
-            <h3>职能结构</h3>
-            <span class="panel-sub" id="family-sub">技术族岗位</span>
-          </div>
-          <div class="donut-wrap">
-            <svg class="donut" id="family-donut" viewBox="0 0 120 120" role="img" aria-label="职能分布"></svg>
-            <ul class="legend" id="family-legend"></ul>
+          <h2 class="work__title">AI JD Collection</h2>
+          <p class="work__desc">
+            采集 19 家头部 AI 公司的公开招聘信息，统一解析为职能、级别、技能与地域，
+            每天自动更新，给出可筛选的市场结构视图。
+          </p>
+          <div class="work__tags">
+            <span class="c-tag">Python</span>
+            <span class="c-tag">SQLite</span>
+            <span class="c-tag">FastAPI</span>
+            <span class="c-tag">GitHub Actions</span>
           </div>
         </div>
-      </div>
+        <span class="work__arrow" aria-hidden="true">↗</span>
+      </a>
 
-      <div class="grid-3 mini-panels">
-        <div class="panel mini">
-          <div class="mini-label">地区分布</div>
-          <div class="mini-body" id="region-split"></div>
-        </div>
-        <div class="panel mini">
-          <div class="mini-label">近 21 天发布节奏</div>
-          <div class="mini-body"><svg id="trend-spark" class="spark" viewBox="0 0 320 60" preserveAspectRatio="none"></svg></div>
-        </div>
-        <div class="panel mini">
-          <div class="mini-label">经验门槛中位数</div>
-          <div class="mini-body"><span class="big-num" id="median-years">–</span><span class="big-unit">年</span>
-            <p class="mini-hint">从 JD 正文中解析的最低年限要求，仅统计可解析的岗位。</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= JOBS ================= -->
-  <section id="jobs" class="section alt">
-    <div class="wrap">
-      <div class="section-head">
+      <!-- 项目二：占位，做好后替换链接与文案 -->
+      <div class="work__item" data-reveal>
+        <span class="work__index">002</span>
         <div>
-          <p class="eyebrow">02 / 岗位库</p>
-          <h2>可筛选的岗位全集</h2>
+          <h2 class="work__title">Next thing</h2>
+          <p class="work__desc">留白。下一个项目会出现在这里。</p>
         </div>
-        <p class="section-note">默认「综合排序」按公司轮流展示，避免单家刷屏；所有筛选都在本地完成，数据每日更新一次。</p>
-      </div>
-
-      <div class="filters" id="filters">
-        <div class="search-row">
-          <div class="search">
-            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
-            <input id="q" type="search" placeholder="搜索岗位、技能、公司…（按 / 聚焦）" autocomplete="off">
-          </div>
-          <label class="toggle"><input type="checkbox" id="only-remote"><span>只看远程 / Hybrid</span></label>
-          <select id="sort" class="select" aria-label="排序">
-            <option value="mixed">综合排序（按公司轮流）</option>
-            <option value="new">最新发布</option>
-            <option value="company">公司</option>
-            <option value="seniority">级别</option>
-          </select>
-        </div>
-
-        <div class="chips" id="family-chips" data-group="family"></div>
-        <div class="chips-row">
-          <div class="chips" id="region-chips" data-group="region"></div>
-          <select id="company" class="select small" aria-label="公司"></select>
-        </div>
-        <div class="chips-row">
-          <div class="chips" id="seniority-chips" data-group="seniority"></div>
-        </div>
-      </div>
-
-      <div class="result-bar">
-        <span id="result-count">—</span>
-        <span class="result-hint" id="result-hint"></span>
-      </div>
-
-      <div class="job-grid" id="job-grid"></div>
-      <div class="load-more-wrap"><button class="btn btn-ghost" id="load-more" hidden>加载更多</button></div>
-    </div>
-  </section>
-
-  <!-- ================= SKILLS ================= -->
-  <section id="skills" class="section">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">03 / 技能图谱</p>
-          <h2>现在最需要什么能力</h2>
-        </div>
-        <p class="section-note">技能来自 JD 全文的关键词命中（同义词已归一）。薪资仅美国岗位依法披露，样本不足，本版不单独成栏。</p>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head">
-          <h3>技能需求 Top 24</h3>
-          <span class="panel-sub">占全部在招岗位的比例</span>
-        </div>
-        <div class="skill-bars" id="skill-bars"></div>
-      </div>
-
-      <div class="panel matrix-panel">
-        <div class="panel-head">
-          <h3>技能 × 职能：谁在要求什么</h3>
-          <span class="panel-sub">读法：该职能族里，包含此技能的岗位占比</span>
-        </div>
-        <div class="table-wrap"><table class="matrix" id="skill-matrix"></table></div>
+        <span class="work__arrow" aria-hidden="true">·</span>
       </div>
     </div>
   </section>
 
-  <!-- ================= STRUCTURE ================= -->
-  <section id="structure" class="section alt">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">04 / 级别与地域</p>
-          <h2>这些岗位是什么级别、在什么地方</h2>
-        </div>
-        <p class="section-note">级别由标题中的中英文关键词判定；城市来自岗位所在地（多城市岗位会分别计入）。</p>
+  <!-- ============ ABOUT ============ -->
+  <section id="about" class="section wrap">
+    <p class="c-eyebrow" data-reveal><span class="c-eyebrow__num">02</span> About</p>
+
+    <div class="about" style="margin-top: var(--space-10)">
+      <div data-reveal>
+        <h2 class="h2">做一个能把事情<br>跑通的人。</h2>
+        <dl class="about__facts">
+          <div><dt>Based</dt><dd>Hong Kong</dd></div>
+          <div><dt>Focus</dt><dd>后端 / 数据管道 / AI 工具</dd></div>
+          <div><dt>Stack</dt><dd>Python · TypeScript · SQL</dd></div>
+          <div><dt>Now</dt><dd>在做一个招聘市场的数据观察工具</dd></div>
+        </dl>
       </div>
 
-      <div class="grid-2">
-        <div class="panel">
-          <div class="panel-head"><h3>级别结构</h3><span class="panel-sub">技术族岗位 · 占该族比例</span></div>
-          <div class="bars" id="seniority-bars"></div>
-        </div>
-        <div class="panel">
-          <div class="panel-head"><h3>城市分布</h3><span class="panel-sub">Top cities by open roles</span></div>
-          <div class="bars" id="city-bars"></div>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head">
-          <h3>公司 × 职能</h3>
-          <span class="panel-sub">每家在招岗位的职能构成，单位为岗位数</span>
-        </div>
-        <div class="table-wrap"><table class="matrix" id="company-matrix"></table></div>
+      <div class="prose" data-reveal>
+        <!-- 改成你自己的两段话 -->
+        <p>
+          我是 NyctereRain，一名软件工程师。日常工作围绕后端服务、数据管道和
+          <em>把零散的数据整理成能看懂的东西</em>。喜欢从"能不能跑"开始，
+          再一步步把可靠性、可观测性补上。
+        </p>
+        <p>
+          这个站点是我的工作台：一部分是公开的小工具（比如 AI JD Collection），
+          一部分是随手记下的实践笔记。所有页面共用同一套设计语言，方便不断加新的东西。
+        </p>
       </div>
     </div>
   </section>
 
-  <!-- ================= SOURCES ================= -->
-  <section id="sources" class="section">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">05 / 数据方法</p>
-          <h2>数据从哪来，可信到什么程度</h2>
-        </div>
-        <p class="section-note">全部来自公司官方招聘系统（ATS）的公开接口，不使用第三方招聘平台，不绕过任何登录或验证。</p>
+  <!-- ============ CONTACT ============ -->
+  <section id="contact" class="section wrap">
+    <p class="c-eyebrow" data-reveal><span class="c-eyebrow__num">03</span> Contact</p>
+    <div class="contact" style="margin-top: var(--space-10)">
+      <div data-reveal>
+        <p class="italic" style="color: var(--muted); font-size: var(--text-lg)">有想法，聊聊？</p>
+        <a class="contact__mail" href="mailto:hello@example.com">hello@example.com</a>
       </div>
-
-      <div class="panel">
-        <div class="panel-head"><h3>已接入的数据源</h3><span class="panel-sub" id="source-summary"></span></div>
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead><tr><th>公司</th><th>地区</th><th>系统</th><th class="num">在招</th><th>官网</th></tr></thead>
-            <tbody id="source-rows"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="panel">
-          <div class="panel-head"><h3>尚未覆盖</h3><span class="panel-sub">需要浏览器接管或私有签名</span></div>
-          <ul class="gap-list" id="gap-list"></ul>
-        </div>
-        <div class="panel">
-          <div class="panel-head"><h3>口径与局限</h3><span class="panel-sub">请连同结论一起阅读</span></div>
-          <ul class="notes">
-            <li><strong>上下线判定：</strong>本轮采集未出现的岗位标记为已关闭；首次出现时间即「上架时间」。</li>
-            <li><strong>职能分类：</strong>规则加权，单条可能误判；标题权重最高，详情页可见原始部门。</li>
-            <li><strong>级别分类：</strong>标题关键词判定，中英文体系不完全对齐，仅作结构参考。</li>
-            <li><strong>技能统计：</strong>关键词命中，非严格语义匹配；正文前 3000 字参与扫描。</li>
-            <li><strong>合规：</strong>只抓公开接口、低频访问、页面只展示摘要并回链原文，不做全文转载。</li>
-          </ul>
-        </div>
+      <div data-reveal style="display:flex; gap: var(--space-5)">
+        <a class="c-nav__link" href="https://github.com/NyctereRain" target="_blank" rel="noopener">GitHub</a>
+        <a class="c-nav__link" href="/jd/">AI JD</a>
       </div>
     </div>
   </section>
+
 </main>
 
-<footer class="footer">
-  <div class="wrap footer-inner">
-    <div>
-      <span class="brand-text small">AI JD Collection</span>
-      <p class="footnote">数据版权归各公司所有 · 以官网原文为准</p>
-    </div>
-    <div class="footnote" id="footer-meta">—</div>
+<footer class="c-footer">
+  <div class="wrap c-footer__row">
+    <span>© <span data-year>2026</span> NyctereRain</span>
+    <span>Built with static HTML · <a class="c-link" href="/jd/">AI JD Collection</a></span>
   </div>
 </footer>
 
-<!-- 岗位详情抽屉 -->
-<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
-<aside class="drawer" id="drawer" hidden aria-modal="true" role="dialog" aria-label="岗位详情">
-  <div class="drawer-head">
-    <div>
-      <p class="eyebrow" id="drawer-company">—</p>
-      <h2 id="drawer-title">—</h2>
-      <div class="drawer-tags" id="drawer-tags"></div>
-    </div>
-    <button class="icon-btn" id="drawer-close" aria-label="关闭">✕</button>
-  </div>
-  <div class="drawer-body" id="drawer-body"></div>
-  <div class="drawer-foot">
-    <a class="btn btn-primary" id="drawer-link" href="#" target="_blank" rel="noopener">前往官网投递 ↗</a>
-    <span class="footnote" id="drawer-footnote"></span>
-  </div>
-</aside>
-
-<script src="assets/app.js?v=20261212"></script>
+<script src="assets/base.js"></script>
 </body>
 </html>

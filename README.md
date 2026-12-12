@@ -18,7 +18,8 @@ make api          # 控制台 http://127.0.0.1:8788/admin/
 ```
 pipeline/   采集（7 类 ATS 适配器）、分类、导出、分析
 server/     FastAPI 控制台：鉴权、作业调度、指标
-site/       静态站点（纯 HTML/CSS/JS，无构建）
+site/       静态站点：/ 个人主页，/jd/ 招聘观察工具
+  assets/   共用设计系统（tokens / base / components + 自托管字体）
 deploy/     systemd / Caddy / docker 部署件
 docs/       设计、部署、后台说明
 ```
