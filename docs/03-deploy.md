@@ -27,7 +27,7 @@
 ## 2. 域名与 DNS（可选但建议）
 
 1. 买域名（`.com` 约 ¥70–120/年），任意注册商。
-2. 添加一条 A 记录：`aijd.example.com → 服务器公网 IP`。
+2. 添加一条 A 记录：`amegou.com → 服务器公网 IP`。
 3. **香港/新加坡机器不需要 ICP 备案**；若以后迁到大陆机房，必须备案（7–20 工作日）。
 
 不想买域名也能跑：直接用 `http://IP`，但没有 HTTPS，且浏览器会提示不安全。
@@ -54,7 +54,7 @@ sudo mkdir -p /opt && cd /opt
 sudo git clone <你的私有仓库> ai-jd-collection
 cd ai-jd-collection
 
-sudo AIJD_DOMAIN=aijd.example.com bash deploy/install.sh
+sudo AIJD_DOMAIN=amegou.com bash deploy/install.sh
 ```
 
 `install.sh` 会依次完成：装 chromium/sqlite3/caddy → 建服务用户 → venv → 写 `/etc/aijd.env` → 装 systemd 单元 → 配 Caddy → 立刻跑一次首轮采集。
@@ -73,7 +73,7 @@ sudo systemctl start aijd-refresh
 ```bash
 systemctl list-timers aijd-refresh.timer    # 下一轮时间
 tail -50 /var/log/aijd/refresh.log          # 各源条数与失败
-curl -sI https://aijd.example.com | head    # 200 + 证书
+curl -sI https://amegou.com | head    # 200 + 证书
 sqlite3 data/jd.sqlite3 "select count(*) from postings where status='open'"
 ls backups/                                 # 每天一份
 ```

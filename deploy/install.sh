@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 一键安装：在 Ubuntu 22.04 / 24.04 上把 AI JD Collection 装成每天自动跑的服务
 #
-#   sudo AIJD_DOMAIN=aijd.example.com bash deploy/install.sh
+#   sudo AIJD_DOMAIN=amegou.com bash deploy/install.sh
 #
 # 前置：仓库已 clone 到 /opt/ai-jd-collection，DNS 已指向本机
 set -euo pipefail
