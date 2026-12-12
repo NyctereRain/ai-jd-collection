@@ -18,7 +18,30 @@ log() { printf '\n\033[1;33m== %s\033[0m\n' "$*"; }
 
 log "1/8 安装系统依赖"
 apt-get update -qq
-apt-get install -y -qq python3 python3-venv chromium sqlite3 rsync caddy >/dev/null
+apt-get install -y -qq python3 python3-venv sqlite3 rsync curl ca-certificates >/dev/null
+
+# Caddy：优先用发行版仓库；装不上就回退官方 apt 源（Debian/Ubuntu 都适用）
+if ! command -v caddy >/dev/null 2>&1; then
+  apt-get install -y -qq caddy >/dev/null 2>&1 || {
+    echo "  发行版仓库没有 caddy，改用官方源"
+    apt-get install -y -qq debian-keyring debian-archive-keyring apt-transport-https >/dev/null
+    curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' \
+      | gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+    curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' \
+      > /etc/apt/sources.list.d/caddy-stable.list
+    apt-get update -qq
+    apt-get install -y -qq caddy >/dev/null
+  }
+fi
+
+# 无头浏览器：只有 Moka 系（DeepSeek / Kimi）需要。
+# Ubuntu 24.04 的 chromium 是 snap 包装，可能起不来；因此装了也先探测，探测不到就留空，
+# 采集照常运行（这两家的详情会缺失），之后再用 AIJD_BROWSER 指定。
+if ! command -v chromium >/dev/null 2>&1 && ! command -v chromium-browser >/dev/null 2>&1 \
+   && ! command -v google-chrome >/dev/null 2>&1; then
+  apt-get install -y -qq chromium >/dev/null 2>&1 || \
+    echo "  !! 未能通过 apt 安装 chromium（Ubuntu 24.04 需要 snap，或不支持），Moka 渲染将跳过"
+fi
 
 log "2/8 创建服务用户 $SVC_USER"
 id -u "$SVC_USER" >/dev/null 2>&1 || useradd -r -m -s /bin/bash "$SVC_USER"
@@ -36,6 +59,18 @@ if [[ ! -f /etc/aijd.env ]]; then
   echo "  已生成 /etc/aijd.env —— 记得填入 AIJD_ADMIN_PASSWORD / AIJD_SECRET / DEEPSEEK_API_KEY"
 fi
 
+# 探测无头浏览器并写进 env（没探测到就留空：采集照跑，仅 Moka 详情缺失）
+BROWSER=""
+for c in /usr/bin/chromium /usr/bin/chromium-browser /usr/bin/google-chrome /snap/bin/chromium; do
+  [[ -x "$c" ]] && { BROWSER="$c"; break; }
+done
+if [[ -n "$BROWSER" ]] && ! grep -q '^AIJD_BROWSER=' /etc/aijd.env; then
+  echo "AIJD_BROWSER=$BROWSER" >> /etc/aijd.env
+  echo "  无头浏览器：$BROWSER"
+elif [[ -z "$BROWSER" ]]; then
+  echo "  !! 未找到无头浏览器，DeepSeek/Kimi 的详情将缺失（可后补 AIJD_BROWSER）"
+fi
+
 log "5/8 安装 systemd 服务（API 常驻 + 每日刷新）"
 install -m 644 "$APP_DIR/deploy/aijd-api.service"     /etc/systemd/system/
 install -m 644 "$APP_DIR/deploy/aijd-refresh.service" /etc/systemd/system/
@@ -50,6 +85,8 @@ if [[ -n "$DOMAIN" ]]; then
   sed "s|{\$AIJD_DOMAIN}|$DOMAIN|; s|{\$AIJD_ROOT:/var/www/ai-jd}|$PUBLISH_DIR|" \
     "$APP_DIR/deploy/Caddyfile" > /etc/caddy/Caddyfile
   mkdir -p /var/log/caddy && chown caddy:caddy /var/log/caddy 2>/dev/null || true
+  caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 \
+    || echo "  !! Caddyfile 校验失败，先别 reload"
   systemctl reload caddy 2>/dev/null || systemctl restart caddy
   echo "  站点：https://$DOMAIN"
 else
