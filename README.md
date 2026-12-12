@@ -23,8 +23,8 @@ deploy/     systemd / Caddy / docker 部署件
 docs/       设计、部署、后台说明
 ```
 
-个人主页、博客与设计系统在独立仓库 [amegou.com](https://github.com/NyctereRain/amegou.com)（Cloudflare Pages）。
-本仓库的 `web/` 通过 `/assets/*` 引用它的设计系统，部署时自动同步。
+个人主页、博客与设计系统在独立仓库 [amegou.com](https://github.com/NyctereRain/amegou.com)（Cloudflare Pages），
+`amegou.com/jd/` 与 `/data/` 由 Pages Function 反代到本仓库所在的 VPS。
 
 ## 开发
 

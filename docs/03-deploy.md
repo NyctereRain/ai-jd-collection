@@ -1,20 +1,22 @@
-# 部署指南：香港 VPS 全托管
+# 部署指南：VPS + Cloudflare Pages
 
-> 目标形态：一台香港/新加坡的小机器，每天 08:30 自动采集 → 分析 → 发布，Caddy 提供 HTTPS。
-> 预估：¥24–60/月（机器）+ ¥70–120/年（域名，可选）+ LLM 每周不到 ¥2。
+> 目标形态：静态站（主页、博客、招聘页）走 Cloudflare Pages；VPS 只做采集、数据与源站。
+> `amegou.com/jd/` 由 Pages 的 Function 反代到 VPS，用户只看到一个域名。
+> 预估：¥24–60/月（机器）+ ¥70–120/年（域名）+ ¥0（Pages 免费额度）。
 
 ---
 
-## 0. 为什么是「VPS + Caddy」而不是 Serverless
+## 0. 为什么是「VPS + Pages」这种混合形态
 
-| 需求 | VPS | Cloudflare Pages + Actions |
+| 需求 | VPS 全托管 | Pages 在前 + VPS 出数据 |
 |---|---|---|
-| 访问字节/腾讯/阿里/飞书 | 香港直连，RTT 30–60ms | runner 在美西，慢且偶发失败 |
-| 无头渲染 Moka（46 个岗位 × 35s） | 本地 4 路并发，9 分钟 | 单 job 超时风险高 |
-| 每天定时 | systemd timer，可控 | cron 会延迟 10–30 分钟，仓库 60 天无提交会停 |
-| SQLite 持久化 | 本地磁盘 + 备份 | 无状态，需外部存储 |
+| 访问字节/腾讯/阿里/飞书 | 香港直连，RTT 30–60ms | 同上（采集仍在 VPS） |
+| 无头渲染 Moka（每个 ~35s） | 本地并发渲染 | 同上 |
+| 每天定时 | systemd timer，可控 | 同上 |
+| 静态页抗压 | 单机带宽 | CDN 吸收，VPS 挂了首页照常 |
+| 运维面 | 一台机器 | 一台机器 + 一个 Pages 项目 |
 
-静态站点本身很适合 CDN，所以后续可以「VPS 出数据 + Cloudflare 前置」叠加，但第一版没必要。
+结论：**采集必须留在 VPS，静态页交给 Pages**。两者用 Pages Function 的反向代理连起来，域名不变。
 
 ## 1. 买机器
 
@@ -24,13 +26,19 @@
 
 规格红线：**内存 ≥ 2GB**。无头 Chromium 渲染 Moka 详情页时单进程可占 300–600MB，1GB 机器会 OOM。
 
-## 2. 域名与 DNS（可选但建议）
+## 2. 域名与 DNS
 
-1. 买域名（`.com` 约 ¥70–120/年），任意注册商。
-2. 添加一条 A 记录：`amegou.com → 服务器公网 IP`。
-3. **香港/新加坡机器不需要 ICP 备案**；若以后迁到大陆机房，必须备案（7–20 工作日）。
+一共三条记录，全部在 Cloudflare 里配：
 
-不想买域名也能跑：直接用 `http://IP`，但没有 HTTPS，且浏览器会提示不安全。
+| 主机名 | 类型 | 指向 | 用途 |
+|---|---|---|---|
+| `amegou.com` | CNAME | `xxx.pages.dev`（Pages 自动创建） | 主页、博客 |
+| `origin.amegou.com` | A | VPS 公网 IP | Pages Function 回源（只放 `/jd/`、`/data/`） |
+| `admin.amegou.com` | A | VPS 公网 IP | 控制台（IP 白名单） |
+
+- `origin` / `admin` 建议**先关掉橙云（DNS only）**，让 Caddy 用 HTTP-01 自动签证书；确认稳定后可以再考虑改成橙云 + Origin Certificate。
+- **香港/新加坡机器不需要 ICP 备案**；迁到大陆机房才需要（7–20 工作日）。
+- 80 端口必须开着：ACME 验证要用。
 
 ## 3. 基础加固（5 分钟）
 
@@ -64,26 +72,62 @@ sudo AIJD_DOMAIN=amegou.com bash deploy/install.sh
 
 `install.sh` 会依次完成：装 chromium/sqlite3/caddy → 建服务用户 → venv → 写 `/etc/aijd.env` → 装 systemd 单元 → 配 Caddy → 立刻跑一次首轮采集。
 
-## 5. 填 API Key
+## 5. 配置密钥与白名单
+
+`install.sh` 会自动生成 `AIJD_SECRET` 与 `AIJD_ORIGIN_SECRET`，但下面两项要你填：
 
 ```bash
-sudo nano /etc/aijd.env          # 填 DEEPSEEK_API_KEY 与预算
-sudo systemctl start aijd-refresh
+sudo nano /etc/aijd.env
 ```
 
-没有 key 也能跑：`pipeline.analyze` 会自动降级为规则统计版周报，成本 ¥0。
+```ini
+AIJD_ADMIN_ALLOW=你的公网IP/32     # 控制台白名单，默认是全拒
+AIJD_ADMIN_PASSWORD=你的登录密码
+DEEPSEEK_API_KEY=sk-...            # 可选，不填则周报走规则模板
+```
 
-## 6. 验收清单
+```bash
+# 把 AIJD_ORIGIN_SECRET 的值抄到 Cloudflare Pages 的环境变量 ORIGIN_SECRET
+sudo grep AIJD_ORIGIN_SECRET /etc/aijd.env
+sudo systemctl restart aijd-api
+```
+
+## 6. 把 Pages 接上源站
+
+Pages 项目 → Settings → Environment variables：
+
+| 变量 | 值 |
+|---|---|
+| `ORIGIN` | `https://origin.amegou.com` |
+| `ORIGIN_SECRET` | 与 `/etc/aijd.env` 里的 `AIJD_ORIGIN_SECRET` 完全一致 |
+
+改完重新部署一次（Deployments → Retry deployment），让函数拿到新变量。
+
+## 7. 验收清单
+
+```bash
+# 源站只放两个前缀，且必须带密钥
+curl -s -o /dev/null -w '%{http_code}\n' https://origin.amegou.com/data/jobs.json          # 403
+curl -s -o /dev/null -w '%{http_code}\n' -H "X-Origin-Secret: <密钥>" \
+     https://origin.amegou.com/data/jobs.json                                              # 200
+curl -s -o /dev/null -w '%{http_code}\n' https://origin.amegou.com/api/overview            # 404
+
+# 控制台只对白名单 IP 开放
+curl -s -o /dev/null -w '%{http_code}\n' https://admin.amegou.com/healthz                 # 200（你的 IP）／403（其他 IP）
+
+# 全站链路
+curl -sI https://amegou.com/jd/ | head -3        # 200，且 X-Proxy-Origin 指向源站
+curl -s https://amegou.com/data/insights.json | head -c 120
+```
 
 ```bash
 systemctl list-timers aijd-refresh.timer    # 下一轮时间
 tail -50 /var/log/aijd/refresh.log          # 各源条数与失败
-curl -sI https://amegou.com | head    # 200 + 证书
 sqlite3 data/jd.sqlite3 "select count(*) from postings where status='open'"
 ls backups/                                 # 每天一份
 ```
 
-打开站点，检查：岗位数 > 1.5 万、`数据源` 一节 19 行、详情抽屉能拉到正文。
+打开 `https://amegou.com/jd/`，检查：岗位数 > 1.5 万、`数据源` 一节 19 行、详情抽屉能拉到正文。
 
 ## 7. 日常维护
 

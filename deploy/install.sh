@@ -89,17 +89,53 @@ systemctl daemon-reload
 systemctl enable --now aijd-api.service
 systemctl enable --now aijd-refresh.timer
 
-log "6/8 配置 Caddy"
-if [[ -n "$DOMAIN" ]]; then
-  sed "s|{\$AIJD_DOMAIN}|$DOMAIN|; s|{\$AIJD_ROOT:/var/www/ai-jd}|$PUBLISH_DIR|" \
-    "$APP_DIR/deploy/Caddyfile" > /etc/caddy/Caddyfile
-  mkdir -p /var/log/caddy && chown caddy:caddy /var/log/caddy 2>/dev/null || true
-  caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 \
-    || echo "  !! Caddyfile 校验失败，先别 reload"
+log "6/8 配置 Caddy（源站 + 控制台两个入口）"
+ORIGIN_HOST="${AIJD_ORIGIN_HOST:-origin.${DOMAIN:-amegou.com}}"
+ADMIN_HOST="${AIJD_ADMIN_HOST:-admin.${DOMAIN:-amegou.com}}"
+
+# 补必需的密钥（幂等：已有值就跳过）
+ensure_secret() {
+  local key="$1"
+  if ! grep -qE "^${key}=.+" /etc/aijd.env; then
+    local val; val="$(openssl rand -hex 32)"
+    sed -i "s|^${key}=.*|${key}=${val}|" /etc/aijd.env
+    echo "  已生成 ${key}"
+  fi
+}
+ensure_secret AIJD_SECRET
+ensure_secret AIJD_ORIGIN_SECRET
+
+# 主机名与静态根写回 env（Caddy 从这里读）
+set_env_value() {
+  local key="$1" val="$2"
+  if grep -qE "^${key}=" /etc/aijd.env; then
+    sed -i "s|^${key}=.*|${key}=${val}|" /etc/aijd.env
+  else
+    echo "${key}=${val}" >> /etc/aijd.env
+  fi
+}
+set_env_value AIJD_ORIGIN_HOST "$ORIGIN_HOST"
+set_env_value AIJD_ADMIN_HOST "$ADMIN_HOST"
+set_env_value AIJD_ROOT "$PUBLISH_DIR"
+
+install -m 644 "$APP_DIR/deploy/Caddyfile" /etc/caddy/Caddyfile
+mkdir -p /var/log/caddy && chown caddy:caddy /var/log/caddy 2>/dev/null || true
+
+# Caddy 需要读到 /etc/aijd.env 里的域名与密钥
+mkdir -p /etc/systemd/system/caddy.service.d
+cat > /etc/systemd/system/caddy.service.d/aijd-env.conf <<'EOF'
+[Service]
+EnvironmentFile=/etc/aijd.env
+EOF
+systemctl daemon-reload
+
+# 校验通过再 reload，避免坏配置把站点打挂
+if ( set -a; . /etc/aijd.env; set +a; caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile ) >/dev/null 2>&1; then
   systemctl reload caddy 2>/dev/null || systemctl restart caddy
-  echo "  站点：https://$DOMAIN"
+  echo "  源站：https://$ORIGIN_HOST  （仅 /jd/ 与 /data/，需密钥）"
+  echo "  控制台：https://$ADMIN_HOST  （白名单：$(grep '^AIJD_ADMIN_ALLOW=' /etc/aijd.env | cut -d= -f2)）"
 else
-  echo "  未提供 AIJD_DOMAIN，跳过 Caddy 配置（可稍后手改 /etc/caddy/Caddyfile）"
+  echo "  !! Caddyfile 校验失败，未 reload。检查 /etc/aijd.env 是否缺变量（AIJD_ORIGIN_HOST / AIJD_ADMIN_HOST / AIJD_ORIGIN_SECRET / AIJD_ADMIN_ALLOW）"
 fi
 
 log "7/8 首次运行（约 5–10 分钟，含 Moka 渲染）"
