@@ -6,8 +6,9 @@
 
 一个只读公开数据的小型数据管道 + 两个前端：
 
-- **静态站**：把采集结果渲染成可筛选的招聘市场统计页（`site/`，无构建步骤）
-- **控制台**：FastAPI 后台，能看运行历史、触发采集、查 LLM 成本（`server/`）
+- **个人主页**：`site/index.html`，域名根，展示作品与简介
+- **招聘观察工具**：`site/jd/`（`/jd/`），可筛选的市场统计页，无构建步骤
+- **控制台**：FastAPI 后台（`server/`），看运行历史、触发采集、查 LLM 成本
 
 数据源是各公司官方 ATS 的公开接口，不抓第三方平台，不绕过登录。
 
@@ -50,12 +51,34 @@ make api       # 控制台 :8788
 |---|---|---|
 | `pipeline/sources.py` | 7 类 ATS 适配器，输出统一 dict | 高：字段/mock 需同步 |
 | `pipeline/classify.py` | 职能族/级别/技能/年限/薪资的规则判定 | 中：改词表要跑 `tools/sample.py` 抽查 |
-| `pipeline/export.py` | 聚合指标 + 前端 JSON | 中：字段被 `app.js` 消费 |
+| `pipeline/export.py` | 聚合指标 + 前端 JSON | 中：字段被 `jd/jd.js` 消费 |
 | `pipeline/db.py` | 上线下判定（缺席即关闭） | 高：决定趋势数据 |
 | `server/runner.py` | 刷新作业：单飞锁、心跳、僵尸恢复 | 高：有状态机测试 |
 | `server/auth.py` | PBKDF2 + 签名 Cookie + CSRF | 高：改动必须过 `test_api.py` |
-| `site/assets/app.js` | 所有渲染逻辑 | 中 |
+| `site/index.html` | 个人主页（域名根） | 低 |
+| `site/jd/` | 招聘工具页（/jd/）：HTML + jd.css + jd.js | 中 |
+| `site/assets/` | **共用设计系统**：tokens / base / components / fonts | 高：影响所有页面 |
 | `tests/` | 88 个用例，CI 门禁 | — |
+
+## 设计系统（改样式先看这里）
+
+```
+site/assets/
+├─ tokens.css      唯一变量来源：色板、字体、间距、圆角、动效
+├─ base.css        reset + 排版层级（.display / .h2 / .prose / .lede）
+├─ components.css  跨页组件（.c-nav / .c-btn / .c-panel / .c-table / .c-tag）
+├─ base.js         滚动渐显 + 年份
+├─ fonts/          自托管 Fraunces / Newsreader / Jost（OFL）
+└─ home.css        仅个人主页的布局
+site/jd/jd.css     仅招聘页的布局
+```
+
+规则：
+
+- 新页面只引 `tokens → base → components`，再写自己的 `page.css`；不要在页面 CSS 里写死颜色/字号。
+- 组件类一律 `c-` 前缀；页面布局类用页面前缀（如 `jd-`）。
+- `tokens.css` 末尾有一段「兼容层」，是给后台控制台（`server/static/admin.css`）保留的旧变量名——新代码不要用。
+- 字体是 Latin subset，中文走系统字体回退（serif → 宋体，sans → 苹方/雅黑），不要为此再引第三方字体 CDN。
 
 ## 五个必须知道的坑
 
@@ -80,8 +103,9 @@ make api       # 控制台 :8788
 | 加一家公司 | `config.COMPANIES`（Ashby/Greenhouse 只需 `board`）；新 ATS 要加适配器 |
 | 加一个技能词 | `config.SKILLS`（正则 + 显示名），然后 `make refresh` |
 | 改分类规则 | `pipeline/classify.py` 的 `FAMILY_RULES`，跑 `python tools/sample.py 1` 抽查 |
-| 加一个统计指标 | `pipeline/export.py` 聚合段 + `site/assets/app.js` 渲染 |
-| 改页面结构 | `site/index.html` + `app.js` + `app.css`（只用 `tokens.css` 的变量） |
+| 加一个统计指标 | `pipeline/export.py` 聚合段 + `site/jd/jd.js` 渲染 |
+| 改招聘页结构 | `site/jd/index.html` + `jd.css` + `jd.js`，只引 `assets/` 里的设计系统 |
+| 加一个新页面 | 复制 `site/jd/` 的引用顺序（fonts → tokens → base → components → page.css），放 `site/<name>/` |
 
 ## 提交流程
 

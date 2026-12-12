@@ -12,8 +12,8 @@
   const daysAgo = (iso) => { if (!iso) return null; const d = new Date(iso); return isNaN(d) ? null : Math.floor((Date.now() - d.getTime()) / 864e5); };
 
   const FAMILY_COLOR = {
-    applied:'#FF5C1A', ml:'#F59E0B', infra:'#B45309', research:'#7C2D12',
-    product:'#FB923C', data:'#D97706', safety:'#A8A29E', gtm:'#CDC6C0', other:'#E7E2DC'
+    applied:'#8E5DB0', ml:'#6B3F8A', infra:'#4F4B42', research:'#1B1A16',
+    product:'#B996D6', data:'#8B8476', safety:'#C9C2B6', gtm:'#DDD6C9', other:'#E7E0D3'
   };
   const FAMILY_SHORT = { applied:'应用工程', ml:'算法', infra:'基础设施', research:'研究', data:'数据', product:'产品' };
   const REGION_LABEL = { US:'美国', CN:'中国', EU:'欧洲' };
@@ -51,9 +51,9 @@
   async function boot() {
     try {
       const [jobs, insights, meta] = await Promise.all([
-        fetch('data/jobs.json').then(r => r.json()),
-        fetch('data/insights.json').then(r => r.json()),
-        fetch('data/meta.json').then(r => r.json()),
+        fetch('/data/jobs.json').then(r => r.json()),
+        fetch('/data/insights.json').then(r => r.json()),
+        fetch('/data/meta.json').then(r => r.json()),
       ]);
       state.jobs = jobs; state.insights = insights; state.meta = meta;
       renderFreshness();
@@ -391,7 +391,7 @@
   /* ---------------------------------------------------------- 详情抽屉 */
   async function loadDetails(company) {
     if (detailCache.has(company)) return detailCache.get(company);
-    const p = fetch(`data/details/${company}.json`).then(r => r.ok ? r.json() : {});
+    const p = fetch(`/data/details/${company}.json`).then(r => r.ok ? r.json() : {});
     detailCache.set(company, p);
     return p;
   }

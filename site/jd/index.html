@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI JD Collection · 头部 AI 公司招聘观察</title>
+<meta name="description" content="采集头部 AI 公司公开招聘信息，解析为职能、级别、技能与地域，给出可筛选的市场结构视图。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%238e5db0'/><path d='M30 66V34h10v32zm16 0V46h10v20zm16 0V26h10v40z' fill='%23f5efe7'/></svg>">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="../assets/base.css">
+<link rel="stylesheet" href="../assets/components.css">
+<link rel="stylesheet" href="jd.css">
+</head>
+<body class="jd">
+
+<nav class="c-nav">
+  <a class="c-nav__brand" href="/">
+    <span class="c-nav__mark">N</span>
+    AI JD Collection
+  </a>
+  <div class="c-nav__links">
+    <a class="c-nav__link" href="#overview">01 市场结构</a>
+    <a class="c-nav__link" href="#jobs">02 岗位</a>
+    <a class="c-nav__link" href="#skills">03 技能</a>
+    <a class="c-nav__link" href="#structure">04 级别与地域</a>
+    <a class="c-nav__link" href="#sources">05 数据源</a>
+  </div>
+</nav>
+
+<main>
+
+  <!-- ============ HERO ============ -->
+  <header class="jd-hero wrap">
+    <p class="c-eyebrow" data-reveal>
+      <span class="c-eyebrow__num">Live</span>
+      <span id="freshness-text">加载中…</span>
+    </p>
+
+    <h1 class="jd-hero__title" data-reveal>
+      看清 AI 公司<br><em>到底在招什么人</em>
+    </h1>
+
+    <p class="lede jd-hero__lede" data-reveal>
+      从 <span id="hero-companies">19</span> 家头部 AI 公司的招聘系统直接采集职位描述，
+      统一解析为职能、级别、技能与地域。只读公司自己的公开招聘接口。
+    </p>
+
+    <div class="jd-stats" data-reveal>
+      <div class="jd-stats__item">
+        <span class="jd-stats__num" data-kpi="total">–</span>
+        <span class="jd-stats__label">在招岗位</span>
+      </div>
+      <div class="jd-stats__item">
+        <span class="jd-stats__num" data-kpi="companies">–</span>
+        <span class="jd-stats__label">覆盖公司</span>
+      </div>
+      <div class="jd-stats__item">
+        <span class="jd-stats__num" data-kpi="cities">–</span>
+        <span class="jd-stats__label">覆盖城市</span>
+      </div>
+      <div class="jd-stats__item">
+        <span class="jd-stats__num" data-kpi="new7">–</span>
+        <span class="jd-stats__label">近 7 天新增</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ 01 OVERVIEW ============ -->
+  <section id="overview" class="section wrap">
+    <p class="c-eyebrow" data-reveal><span class="c-eyebrow__num">01</span> 市场结构</p>
+
+    <div class="jd-two" style="margin-top: var(--space-10)">
+      <article class="c-panel" data-reveal>
+        <div class="c-panel__head">
+          <h2 class="c-panel__title">公司招聘规模</h2>
+          <span class="c-panel__note">open roles</span>
+        </div>
+        <div class="bars" id="company-bars"></div>
+      </article>
+
+      <article class="c-panel" data-reveal>
+        <div class="c-panel__head">
+          <h2 class="c-panel__title">职能结构</h2>
+          <span class="c-panel__note" id="family-sub">技术族</span>
+        </div>
+        <div class="donut-wrap">
+          <svg class="donut" id="family-donut" viewBox="0 0 120 120" role="img" aria-label="职能分布"></svg>
+          <ul class="legend" id="family-legend"></ul>
+        </div>
+      </article>
+    </div>
+
+    <div class="jd-three" style="margin-top: var(--space-4)">
+      <article class="c-panel" data-reveal>
+        <span class="upper">地区分布</span>
+        <div class="mini-body" id="region-split"></div>
+      </article>
+      <article class="c-panel" data-reveal>
+        <span class="upper">近 21 天发布节奏</span>
+        <div class="mini-body"><svg id="trend-spark" class="spark" viewBox="0 0 320 60" preserveAspectRatio="none"></svg></div>
+      </article>
+      <article class="c-panel" data-reveal>
+        <span class="upper">经验门槛中位数</span>
+        <div class="mini-body">
+          <span class="big-num" id="median-years">–</span><span class="big-unit">年</span>
+          <p class="mini-hint">从 JD 正文解析的最低年限，仅统计可解析的岗位。</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ 02 JOBS ============ -->
+  <section id="jobs" class="section wrap">
+    <div class="jd-section-head" data-reveal>
+      <p class="c-eyebrow"><span class="c-eyebrow__num">02</span> 岗位库</p>
+      <p class="jd-section-note">综合排序按公司轮流展示，避免单家刷屏；筛选在本地完成。</p>
+    </div>
+
+    <div class="filters" id="filters" data-reveal>
+      <div class="search-row">
+        <div class="search">
+          <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+          <input id="q" type="search" placeholder="搜索岗位、技能、公司…（按 / 聚焦）" autocomplete="off">
+        </div>
+        <label class="toggle"><input type="checkbox" id="only-remote"><span>只看远程 / Hybrid</span></label>
+        <select id="sort" class="select" aria-label="排序">
+          <option value="mixed">综合排序</option>
+          <option value="new">最新发布</option>
+          <option value="company">公司</option>
+          <option value="seniority">级别</option>
+        </select>
+      </div>
+
+      <div class="chips" id="family-chips" data-group="family"></div>
+      <div class="chips-row">
+        <div class="chips" id="region-chips" data-group="region"></div>
+        <select id="company" class="select small" aria-label="公司"></select>
+      </div>
+      <div class="chips-row">
+        <div class="chips" id="seniority-chips" data-group="seniority"></div>
+      </div>
+    </div>
+
+    <div class="result-bar">
+      <span id="result-count">—</span>
+      <span class="result-hint" id="result-hint"></span>
+    </div>
+
+    <div class="job-grid" id="job-grid"></div>
+    <div class="load-more-wrap"><button class="c-btn" id="load-more" hidden>加载更多</button></div>
+  </section>
+
+  <!-- ============ 03 SKILLS ============ -->
+  <section id="skills" class="section wrap">
+    <div class="jd-section-head" data-reveal>
+      <p class="c-eyebrow"><span class="c-eyebrow__num">03</span> 技能图谱</p>
+      <p class="jd-section-note">技能来自 JD 全文关键词命中，同义词已归一。</p>
+    </div>
+
+    <article class="c-panel" data-reveal>
+      <div class="c-panel__head">
+        <h2 class="c-panel__title">技能需求 Top 24</h2>
+        <span class="c-panel__note">占全部在招岗位比例</span>
+      </div>
+      <div class="skill-bars" id="skill-bars"></div>
+    </article>
+
+    <article class="c-panel" style="margin-top: var(--space-4)" data-reveal>
+      <div class="c-panel__head">
+        <h2 class="c-panel__title">技能 × 职能：谁在要求什么</h2>
+        <span class="c-panel__note">该职能族内包含此技能的岗位占比</span>
+      </div>
+      <div class="table-wrap"><table class="matrix" id="skill-matrix"></table></div>
+    </article>
+  </section>
+
+  <!-- ============ 04 STRUCTURE ============ -->
+  <section id="structure" class="section wrap">
+    <div class="jd-section-head" data-reveal>
+      <p class="c-eyebrow"><span class="c-eyebrow__num">04</span> 级别与地域</p>
+      <p class="jd-section-note">级别由标题关键词判定；多城市岗位分别计入。</p>
+    </div>
+
+    <div class="jd-two" data-reveal>
+      <article class="c-panel">
+        <div class="c-panel__head">
+          <h2 class="c-panel__title">级别结构</h2>
+          <span class="c-panel__note">技术族占比</span>
+        </div>
+        <div class="bars" id="seniority-bars"></div>
+      </article>
+      <article class="c-panel">
+        <div class="c-panel__head">
+          <h2 class="c-panel__title">城市分布</h2>
+          <span class="c-panel__note">top cities</span>
+        </div>
+        <div class="bars" id="city-bars"></div>
+      </article>
+    </div>
+
+    <article class="c-panel" style="margin-top: var(--space-4)" data-reveal>
+      <div class="c-panel__head">
+        <h2 class="c-panel__title">公司 × 职能</h2>
+        <span class="c-panel__note">单位为岗位数</span>
+      </div>
+      <div class="table-wrap"><table class="matrix" id="company-matrix"></table></div>
+    </article>
+  </section>
+
+  <!-- ============ 05 SOURCES ============ -->
+  <section id="sources" class="section wrap">
+    <div class="jd-section-head" data-reveal>
+      <p class="c-eyebrow"><span class="c-eyebrow__num">05</span> 数据源</p>
+      <p class="jd-section-note">全部来自公司官方 ATS 的公开接口，不绕过登录与验证。</p>
+    </div>
+
+    <article class="c-panel" data-reveal>
+      <div class="c-panel__head">
+        <h2 class="c-panel__title">已接入的公司</h2>
+        <span class="c-panel__note" id="source-summary"></span>
+      </div>
+      <div class="table-wrap">
+        <table class="c-table">
+          <thead><tr><th>公司</th><th>地区</th><th>系统</th><th class="num">在招</th><th>官网</th></tr></thead>
+          <tbody id="source-rows"></tbody>
+        </table>
+      </div>
+    </article>
+
+    <div class="jd-two" style="margin-top: var(--space-4)">
+      <article class="c-panel" data-reveal>
+        <div class="c-panel__head"><h2 class="c-panel__title">尚未覆盖</h2><span class="c-panel__note">需浏览器或私有签名</span></div>
+        <ul class="gap-list" id="gap-list"></ul>
+      </article>
+      <article class="c-panel" data-reveal>
+        <div class="c-panel__head"><h2 class="c-panel__title">口径与局限</h2><span class="c-panel__note">请连同结论一起读</span></div>
+        <ul class="notes">
+          <li><strong>上下线：</strong>本轮未出现的岗位标记为已关闭。</li>
+          <li><strong>职能：</strong>规则加权，标题权重最高，单条可能误判。</li>
+          <li><strong>级别：</strong>标题关键词判定，中英文体系不完全对齐。</li>
+          <li><strong>技能：</strong>关键词命中，非严格语义匹配。</li>
+          <li><strong>合规：</strong>低频访问公开接口，只展示摘要并回链原文。</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="c-footer">
+  <div class="wrap c-footer__row">
+    <span>AI JD Collection · 数据版权归各公司所有</span>
+    <span id="footer-meta">—</span>
+  </div>
+</footer>
+
+<!-- 岗位详情抽屉 -->
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-modal="true" role="dialog" aria-label="岗位详情">
+  <div class="drawer-head">
+    <div>
+      <p class="c-eyebrow" id="drawer-company">—</p>
+      <h2 id="drawer-title">—</h2>
+      <div class="drawer-tags" id="drawer-tags"></div>
+    </div>
+    <button class="icon-btn" id="drawer-close" aria-label="关闭">✕</button>
+  </div>
+  <div class="drawer-body" id="drawer-body"></div>
+  <div class="drawer-foot">
+    <a class="c-btn c-btn--accent" id="drawer-link" href="#" target="_blank" rel="noopener">前往官网投递 ↗</a>
+    <span class="footnote" id="drawer-footnote"></span>
+  </div>
+</aside>
+
+<script src="../assets/base.js"></script>
+<script src="jd.js"></script>
+</body>
+</html>
