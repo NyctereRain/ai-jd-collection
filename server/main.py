@@ -203,5 +203,6 @@ def index() -> RedirectResponse:
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 # 复用主站的设计令牌，保证后台与前台同一套视觉语言
-app.mount("/assets", StaticFiles(directory=str(settings.SITE / "assets")), name="assets")
+# check_dir=False：assets 由 amegou.com 仓库在部署时同步过来，CI 或首次启动时目录可能还不存在
+app.mount("/assets", StaticFiles(directory=str(settings.SITE / "assets"), check_dir=False), name="assets")
 app.mount("/admin", StaticFiles(directory=str(STATIC_DIR), html=True), name="admin")

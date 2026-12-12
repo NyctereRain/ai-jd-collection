@@ -49,13 +49,18 @@ timedatectl set-timezone Asia/Shanghai && timedatectl set-ntp true
 
 ## 4. 拉代码并安装
 
+两个仓库都要：`ai-jd-collection` 提供招聘页与控制台，`amegou.com` 提供设计系统（主页与博客本身部署在 Cloudflare Pages，不需要上服务器）。
+
 ```bash
 sudo mkdir -p /opt && cd /opt
-sudo git clone <你的私有仓库> ai-jd-collection
-cd ai-jd-collection
+sudo git clone https://github.com/NyctereRain/ai-jd-collection.git
+sudo git clone https://github.com/NyctereRain/amegou.com.git
 
+cd ai-jd-collection
 sudo AIJD_DOMAIN=amegou.com bash deploy/install.sh
 ```
+
+`install.sh` 会把 `/opt/amegou.com/assets` 同步到 `web/assets`，之后每次刷新也会自动同步。
 
 `install.sh` 会依次完成：装 chromium/sqlite3/caddy → 建服务用户 → venv → 写 `/etc/aijd.env` → 装 systemd 单元 → 配 Caddy → 立刻跑一次首轮采集。
 
@@ -107,7 +112,7 @@ ls backups/                                 # 每天一份
 `systemctl status aijd-refresh.timer` 看是否 active；`Persistent=true` 保证关机错过的任务在开机后补跑一次。
 
 **⑤ 大陆访问慢**
-香港普通 BGP 线路晚高峰会抖。两个办法：换 CN2 GIA 线路的机器，或把 `site/` 上传到 Cloudflare Pages / 对象存储 + CDN，VPS 只负责出数据。
+香港普通 BGP 线路晚高峰会抖。两个办法：换 CN2 GIA 线路的机器，或把 `web/` 上传到 Cloudflare Pages / 对象存储 + CDN，VPS 只负责出数据。
 
 ## 9. 成本实测（按当前规模）
 

@@ -9,7 +9,7 @@
 ```bash
 make dev          # 建 venv + 装依赖
 make refresh      # 采集 → 导出 → 分析（约 5–10 分钟）
-make serve        # 静态站 http://127.0.0.1:8787
+make assets       # 从 amegou.com 仓库同步设计系统`nmake serve        # 招聘页 http://127.0.0.1:8787/jd/
 make api          # 控制台 http://127.0.0.1:8788/admin/
 ```
 
@@ -18,11 +18,13 @@ make api          # 控制台 http://127.0.0.1:8788/admin/
 ```
 pipeline/   采集（7 类 ATS 适配器）、分类、导出、分析
 server/     FastAPI 控制台：鉴权、作业调度、指标
-site/       静态站点：/ 个人主页，/jd/ 招聘观察工具
-  assets/   共用设计系统（tokens / base / components + 自托管字体）
+web/        招聘工具页（/jd/）+ 导出的数据（/data/）
 deploy/     systemd / Caddy / docker 部署件
 docs/       设计、部署、后台说明
 ```
+
+个人主页、博客与设计系统在独立仓库 [amegou.com](https://github.com/NyctereRain/amegou.com)（Cloudflare Pages）。
+本仓库的 `web/` 通过 `/assets/*` 引用它的设计系统，部署时自动同步。
 
 ## 开发
 
