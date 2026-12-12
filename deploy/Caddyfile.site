@@ -26,7 +26,7 @@
 
 	# 其余是静态站
 	handle {
-		root * /srv/site
+		root * /srv/web
 		@data path /data/*
 		header @data Cache-Control "public, max-age=60"
 		try_files {path} {path}/ /index.html

@@ -202,7 +202,7 @@ def main() -> None:
                    if sum(1 for j in jobs if j["company_slug"] == c["slug"]) >= config.MAX_JOBS_PER_COMPANY],
     }
 
-    site_data = config.SITE_DIR / "data"
+    site_data = config.WEB_DIR / "data"
     site_data.mkdir(parents=True, exist_ok=True)
     for name, obj in (("jobs.json", out_jobs), ("insights.json", insights), ("meta.json", meta)):
         (site_data / name).write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")),

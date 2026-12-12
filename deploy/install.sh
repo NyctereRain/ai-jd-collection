@@ -53,6 +53,15 @@ sudo -u "$SVC_USER" python3 -m venv "$APP_DIR/.venv"
 sudo -u "$SVC_USER" "$APP_DIR/.venv/bin/pip" install --quiet --upgrade pip
 sudo -u "$SVC_USER" "$APP_DIR/.venv/bin/pip" install --quiet -r "$APP_DIR/requirements.txt"
 
+# 设计系统来自 amegou.com 仓库（主页/博客也部署在那边）；这里只同步一份供 /jd/ 使用
+AMEGOU_DIR="${AMEGOU_DIR:-/opt/amegou.com}"
+if [[ -d "$AMEGOU_DIR/assets" ]]; then
+  rsync -a --delete "$AMEGOU_DIR/assets/" "$APP_DIR/web/assets/"
+  echo "  已同步设计系统：$AMEGOU_DIR/assets → web/assets"
+else
+  echo "  !! 未找到 $AMEGOU_DIR/assets，/jd/ 会缺少样式（可后补：clone amegou.com 后重跑）"
+fi
+
 log "4/8 安装环境变量文件"
 if [[ ! -f /etc/aijd.env ]]; then
   install -m 600 -o root -g root "$APP_DIR/deploy/aijd.env.example" /etc/aijd.env

@@ -27,7 +27,7 @@ _load_dotenv()
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
 RAW_DIR = DATA_DIR / "raw"
-SITE_DIR = ROOT / "site"
+WEB_DIR = ROOT / "web"
 DB_PATH = DATA_DIR / "jd.sqlite3"
 
 PROXY = "http://127.0.0.1:10809"

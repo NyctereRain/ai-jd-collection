@@ -7,7 +7,7 @@ from pipeline import config as pipeline_config  # 触发 .env 载入
 
 ROOT = pipeline_config.ROOT
 DATA = pipeline_config.DATA_DIR
-SITE = pipeline_config.SITE_DIR
+SITE = pipeline_config.WEB_DIR
 LOG_DIR = DATA / "logs"
 
 ADMIN_PASSWORD = os.environ.get("AIJD_ADMIN_PASSWORD", "")

@@ -53,4 +53,4 @@ class TestConstants:
 
     def test_skill_dict_is_non_empty(self):
         assert len(config.SKILLS) > 40
-        assert os.path.isdir(config.SITE_DIR)
+        assert os.path.isdir(config.WEB_DIR)

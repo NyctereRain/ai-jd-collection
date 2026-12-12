@@ -1,6 +1,8 @@
 # 数据与中间产物（可再生，不入库）
 data/
-site/data/
+web/data/
+# 设计系统从 amegou.com 仓库同步，不入库
+web/assets/
 
 # 运行期临时文件
 .edgeprof*/

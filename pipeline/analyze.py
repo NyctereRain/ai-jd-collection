@@ -191,7 +191,7 @@ def main() -> int:
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     (REPORT_DIR / f"report-{stamp}.md").write_text(body, encoding="utf-8")
 
-    site = config.SITE_DIR / "data"
+    site = config.WEB_DIR / "data"
     site.mkdir(parents=True, exist_ok=True)
     (site / "report.json").write_text(json.dumps(
         {"generated_at": stats["generated_at"], "period_days": args.days, "source": source,
