@@ -4,7 +4,7 @@
 set -euo pipefail
 
 APP_DIR="${APP_DIR:-/opt/ai-jd-collection}"
-PUBLISH_DIR=${PUBLISH_DIR:-/var/www/ai-jd}
+PUBLISH_DIR=${PUBLISH_DIR:-/var/www/aijd}
 AMEGOU_DIR=${AMEGOU_DIR:-/opt/amegou.com}
 PY="${APP_DIR}/.venv/bin/python"
 if [[ ! -x "$PY" ]]; then PY="$(command -v python3)"; fi

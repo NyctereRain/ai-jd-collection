@@ -7,7 +7,7 @@
 set -euo pipefail
 
 APP_DIR="${APP_DIR:-/opt/ai-jd-collection}"
-PUBLISH_DIR="${PUBLISH_DIR:-/var/www/ai-jd}"
+PUBLISH_DIR="${PUBLISH_DIR:-/var/www/aijd}"
 SVC_USER="${SVC_USER:-aijd}"
 DOMAIN="${AIJD_DOMAIN:-}"
 
@@ -90,7 +90,7 @@ systemctl enable --now aijd-api.service
 systemctl enable --now aijd-refresh.timer
 
 log "6/8 配置 Caddy（源站 + 控制台两个入口）"
-ORIGIN_HOST="${AIJD_ORIGIN_HOST:-origin.${DOMAIN:-amegou.com}}"
+SITE_HOST="${AIJD_SITE_HOST:-aijd.${DOMAIN:-amegou.com}}"
 ADMIN_HOST="${AIJD_ADMIN_HOST:-admin.${DOMAIN:-amegou.com}}"
 
 # 补必需的密钥（幂等：已有值就跳过）
@@ -103,7 +103,6 @@ ensure_secret() {
   fi
 }
 ensure_secret AIJD_SECRET
-ensure_secret AIJD_ORIGIN_SECRET
 
 # 主机名与静态根写回 env（Caddy 从这里读）
 set_env_value() {
@@ -114,7 +113,7 @@ set_env_value() {
     echo "${key}=${val}" >> /etc/aijd.env
   fi
 }
-set_env_value AIJD_ORIGIN_HOST "$ORIGIN_HOST"
+set_env_value AIJD_SITE_HOST "$SITE_HOST"
 set_env_value AIJD_ADMIN_HOST "$ADMIN_HOST"
 set_env_value AIJD_ROOT "$PUBLISH_DIR"
 
@@ -132,10 +131,10 @@ systemctl daemon-reload
 # 校验通过再 reload，避免坏配置把站点打挂
 if ( set -a; . /etc/aijd.env; set +a; caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile ) >/dev/null 2>&1; then
   systemctl reload caddy 2>/dev/null || systemctl restart caddy
-  echo "  源站：https://$ORIGIN_HOST  （仅 /jd/ 与 /data/，需密钥）"
+  echo "  工具站：https://$SITE_HOST"
   echo "  控制台：https://$ADMIN_HOST  （白名单：$(grep '^AIJD_ADMIN_ALLOW=' /etc/aijd.env | cut -d= -f2)）"
 else
-  echo "  !! Caddyfile 校验失败，未 reload。检查 /etc/aijd.env 是否缺变量（AIJD_ORIGIN_HOST / AIJD_ADMIN_HOST / AIJD_ORIGIN_SECRET / AIJD_ADMIN_ALLOW）"
+  echo "  !! Caddyfile 校验失败，未 reload。检查 /etc/aijd.env 是否缺变量（AIJD_SITE_HOST / AIJD_ADMIN_HOST / AIJD_ADMIN_ALLOW）"
 fi
 
 log "7/8 首次运行（约 5–10 分钟，含 Moka 渲染）"

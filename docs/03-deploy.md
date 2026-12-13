@@ -1,22 +1,23 @@
 # 部署指南：VPS + Cloudflare Pages
 
-> 目标形态：静态站（主页、博客、招聘页）走 Cloudflare Pages；VPS 只做采集、数据与源站。
-> `amegou.com/jd/` 由 Pages 的 Function 反代到 VPS，用户只看到一个域名。
+> 目标形态：`amegou.com`（主页、博客）走 Cloudflare Pages；`aijd.amegou.com`（招聘工具 + 数据）
+> 与控制台 `admin.amegou.com` 在 VPS 上，各自独立域名、互不依赖。
 > 预估：¥24–60/月（机器）+ ¥70–120/年（域名）+ ¥0（Pages 免费额度）。
 
 ---
 
-## 0. 为什么是「VPS + Pages」这种混合形态
+## 0. 为什么这样分工
 
-| 需求 | VPS 全托管 | Pages 在前 + VPS 出数据 |
+| 需求 | VPS 全托管 | 子域名拆分（当前） |
 |---|---|---|
-| 访问字节/腾讯/阿里/飞书 | 香港直连，RTT 30–60ms | 同上（采集仍在 VPS） |
+| 访问字节/腾讯/阿里/飞书 | 香港直连，RTT 30–60ms | 同上（采集在 VPS） |
 | 无头渲染 Moka（每个 ~35s） | 本地并发渲染 | 同上 |
 | 每天定时 | systemd timer，可控 | 同上 |
-| 静态页抗压 | 单机带宽 | CDN 吸收，VPS 挂了首页照常 |
+| 个人站可用性 | 与 VPS 同生共死 | Pages 接管，VPS 挂了也照常 |
+| 故障隔离 | — | 两个入口互不影响 |
 | 运维面 | 一台机器 | 一台机器 + 一个 Pages 项目 |
 
-结论：**采集必须留在 VPS，静态页交给 Pages**。两者用 Pages Function 的反向代理连起来，域名不变。
+结论：**个人站交给 Pages，工具与控制台留在 VPS**，用子域名区分，不做路径级反代。
 
 ## 1. 买机器
 
@@ -33,10 +34,10 @@
 | 主机名 | 类型 | 指向 | 用途 |
 |---|---|---|---|
 | `amegou.com` | CNAME | `xxx.pages.dev`（Pages 自动创建） | 主页、博客 |
-| `origin.amegou.com` | A | VPS 公网 IP | Pages Function 回源（只放 `/jd/`、`/data/`） |
+| `aijd.amegou.com` | A | VPS 公网 IP | 招聘工具整站 + `/data` |
 | `admin.amegou.com` | A | VPS 公网 IP | 控制台（IP 白名单） |
 
-- `origin` / `admin` 建议**先关掉橙云（DNS only）**，让 Caddy 用 HTTP-01 自动签证书；确认稳定后可以再考虑改成橙云 + Origin Certificate。
+- `aijd` / `admin` 建议**先关掉橙云（DNS only）**，让 Caddy 用 HTTP-01 自动签证书；确认稳定后可以再考虑改成橙云 + Origin Certificate + WAF。
 - **香港/新加坡机器不需要 ICP 备案**；迁到大陆机房才需要（7–20 工作日）。
 - 80 端口必须开着：ACME 验证要用。
 
@@ -74,7 +75,7 @@ sudo AIJD_DOMAIN=amegou.com bash deploy/install.sh
 
 ## 5. 配置密钥与白名单
 
-`install.sh` 会自动生成 `AIJD_SECRET` 与 `AIJD_ORIGIN_SECRET`，但下面两项要你填：
+`install.sh` 会自动生成 `AIJD_SECRET`，但下面三项要你填：
 
 ```bash
 sudo nano /etc/aijd.env
@@ -87,37 +88,22 @@ DEEPSEEK_API_KEY=sk-...            # 可选，不填则周报走规则模板
 ```
 
 ```bash
-# 把 AIJD_ORIGIN_SECRET 的值抄到 Cloudflare Pages 的环境变量 ORIGIN_SECRET
-sudo grep AIJD_ORIGIN_SECRET /etc/aijd.env
 sudo systemctl restart aijd-api
 ```
 
-## 6. 把 Pages 接上源站
-
-Pages 项目 → Settings → Environment variables：
-
-| 变量 | 值 |
-|---|---|
-| `ORIGIN` | `https://origin.amegou.com` |
-| `ORIGIN_SECRET` | 与 `/etc/aijd.env` 里的 `AIJD_ORIGIN_SECRET` 完全一致 |
-
-改完重新部署一次（Deployments → Retry deployment），让函数拿到新变量。
-
-## 7. 验收清单
+## 6. 验收清单
 
 ```bash
-# 源站只放两个前缀，且必须带密钥
-curl -s -o /dev/null -w '%{http_code}\n' https://origin.amegou.com/data/jobs.json          # 403
-curl -s -o /dev/null -w '%{http_code}\n' -H "X-Origin-Secret: <密钥>" \
-     https://origin.amegou.com/data/jobs.json                                              # 200
-curl -s -o /dev/null -w '%{http_code}\n' https://origin.amegou.com/api/overview            # 404
+# 工具站
+curl -sI https://aijd.amegou.com/ | head -3                 # 200 + 证书
+curl -s https://aijd.amegou.com/data/insights.json | head -c 120
+curl -s -o /dev/null -w '%{http_code}\n' https://aijd.amegou.com/api/overview   # 404（API 不在这个域）
 
 # 控制台只对白名单 IP 开放
-curl -s -o /dev/null -w '%{http_code}\n' https://admin.amegou.com/healthz                 # 200（你的 IP）／403（其他 IP）
+curl -s -o /dev/null -w '%{http_code}\n' https://admin.amegou.com/healthz      # 200（你的 IP）／403（其他 IP）
 
-# 全站链路
-curl -sI https://amegou.com/jd/ | head -3        # 200，且 X-Proxy-Origin 指向源站
-curl -s https://amegou.com/data/insights.json | head -c 120
+# 个人站
+curl -sI https://amegou.com/ | head -3                      # 200，由 Pages 提供
 ```
 
 ```bash
@@ -127,7 +113,7 @@ sqlite3 data/jd.sqlite3 "select count(*) from postings where status='open'"
 ls backups/                                 # 每天一份
 ```
 
-打开 `https://amegou.com/jd/`，检查：岗位数 > 1.5 万、`数据源` 一节 19 行、详情抽屉能拉到正文。
+打开 `https://aijd.amegou.com/`，检查：岗位数 > 1.5 万、`数据源` 一节 19 行、详情抽屉能拉到正文。
 
 ## 7. 日常维护
 
