@@ -7,7 +7,7 @@
 一个只读公开数据的小型数据管道 + 招聘页 + 控制台：
 
 - **个人主页 / 博客**：在独立仓库 `amegou.com`（Cloudflare Pages），本仓库不包含
-- **招聘观察工具**：`web/jd/`（部署在 `/jd/`），可筛选的市场统计页，无构建步骤
+- **招聘观察工具**：`web/`（部署为 aijd.amegou.com 根），可筛选的市场统计页，无构建步骤
 - **控制台**：FastAPI 后台（`server/`），看运行历史、触发采集、查 LLM 成本
 
 数据源是各公司官方 ATS 的公开接口，不抓第三方平台，不绕过登录。
@@ -40,7 +40,7 @@ make test      # pytest，88 个用例，约 2 秒
 make cov       # 覆盖率，门槛 45%，当前 65%
 make refresh   # 采集 + 导出 + 分析
 make assets    # 同步设计系统（首次/样式更新后）
-make serve     # 招聘页 :8787/jd/
+make serve     # 工具站 :8787/
 make api       # 控制台 :8788
 ```
 
@@ -52,11 +52,11 @@ make api       # 控制台 :8788
 |---|---|---|
 | `pipeline/sources.py` | 7 类 ATS 适配器，输出统一 dict | 高：字段/mock 需同步 |
 | `pipeline/classify.py` | 职能族/级别/技能/年限/薪资的规则判定 | 中：改词表要跑 `tools/sample.py` 抽查 |
-| `pipeline/export.py` | 聚合指标 + 前端 JSON | 中：字段被 `jd/jd.js` 消费 |
+| `pipeline/export.py` | 聚合指标 + 前端 JSON | 中：字段被 `web/jd.js` 消费 |
 | `pipeline/db.py` | 上线下判定（缺席即关闭） | 高：决定趋势数据 |
 | `server/runner.py` | 刷新作业：单飞锁、心跳、僵尸恢复 | 高：有状态机测试 |
 | `server/auth.py` | PBKDF2 + 签名 Cookie + CSRF | 高：改动必须过 `test_api.py` |
-| `web/jd/` | 招聘工具页（部署为 /jd/）：HTML + jd.css + jd.js | 中 |
+| `web/` | 招聘工具站（域名根）：index.html + jd.css + jd.js | 中 |
 | `web/data/` | 导出的 JSON（gitignore，由 export 生成） | 低 |
 | `web/assets/` | 设计系统副本（gitignore，部署/本地时从 amegou.com 同步） | 低 |
 | `tests/` | 88 个用例，CI 门禁 | — |
@@ -67,15 +67,15 @@ make api       # 控制台 :8788
 
 ```
 amegou.com 仓库         本仓库
-assets/tokens.css   ←   web/jd/index.html 里 <link href="/assets/tokens.css">
+assets/tokens.css   ←   web/index.html 里 <link href="/assets/tokens.css">
 assets/components.css
 assets/fonts/*
 ```
 
-- 部署时 `deploy/refresh.sh` 会把 `$AMEGOU_DIR/assets/` 同步到 `web/assets/`，再整体发布到 `/var/www/ai-jd`
+- 部署时 `deploy/refresh.sh` 会把 `$AMEGOU_DIR/assets/` 同步到 `web/assets/`，再整体发布到 `/var/www/aijd`
 - 本地开发先跑 `make assets`（从 `../amegou.com` 复制，`web/assets/` 已 gitignore）
 - **要改样式（颜色、字号、组件）去 `amegou.com` 仓库改**，不要在本仓库覆盖，否则下次同步会被冲掉
-- 招聘页自己的布局仍在 `web/jd/jd.css`，它只允许用 `var(--…)` 变量，不写死颜色
+- 招聘页自己的布局仍在 `web/jd.css`，它只允许用 `var(--…)` 变量，不写死颜色
 
 ## 五个必须知道的坑
 
@@ -100,8 +100,8 @@ assets/fonts/*
 | 加一家公司 | `config.COMPANIES`（Ashby/Greenhouse 只需 `board`）；新 ATS 要加适配器 |
 | 加一个技能词 | `config.SKILLS`（正则 + 显示名），然后 `make refresh` |
 | 改分类规则 | `pipeline/classify.py` 的 `FAMILY_RULES`，跑 `python tools/sample.py 1` 抽查 |
-| 加一个统计指标 | `pipeline/export.py` 聚合段 + `web/jd/jd.js` 渲染 |
-| 改招聘页结构 | `web/jd/index.html` + `jd.css` + `jd.js`，样式只引 `/assets/*` |
+| 加一个统计指标 | `pipeline/export.py` 聚合段 + `web/jd.js` 渲染 |
+| 改招聘页结构 | `web/index.html` + `web/jd.css` + `web/jd.js`，样式只引 `/assets/*` |
 | 加一个新页面 | 去 `amegou.com` 仓库，按 fonts → tokens → base → components → page.css 顺序引用 |
 
 ## 提交流程
