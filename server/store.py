@@ -14,16 +14,21 @@ def _iso_now() -> str:
     return dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
 
 
-def _age_seconds(iso: str | None) -> int | None:
+def run_timestamp(iso: str | None) -> float:
     if not iso:
-        return None
+        return 0
     try:
         t = dt.datetime.fromisoformat(iso.replace("Z", "+00:00"))
         if t.tzinfo is None:
             t = t.replace(tzinfo=dt.UTC)
-        return int((dt.datetime.now(dt.UTC) - t).total_seconds())
+        return t.timestamp()
     except ValueError:
-        return None
+        return 0
+
+
+def _age_seconds(iso: str | None) -> int | None:
+    timestamp = run_timestamp(iso)
+    return int(dt.datetime.now(dt.UTC).timestamp() - timestamp) if timestamp else None
 
 
 def counts() -> dict:

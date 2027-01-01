@@ -36,8 +36,8 @@ def _should_direct(url: str) -> bool:
     return any(h == d or h.endswith("." + d) for d in config.DIRECT_HOSTS)
 
 
-def _opener(use_proxy: bool):
-    handlers = [urllib.request.HTTPSHandler(context=_CTX)]
+def _opener(use_proxy: bool, *extra_handlers):
+    handlers = [urllib.request.HTTPSHandler(context=_CTX), *extra_handlers]
     if use_proxy and config.PROXY_ENABLED:
         handlers.append(urllib.request.ProxyHandler({"http": config.PROXY, "https": config.PROXY}))
     else:

@@ -192,6 +192,10 @@ def refresh_reset(user: dict = Depends(auth.current_admin)) -> dict:
 # ---------------------------------------------------------------- 指标
 @app.get("/api/metrics")
 def prometheus(request: Request, user: dict = Depends(auth.current_admin)) -> PlainTextResponse:
+    runs = store.last_runs(1)
+    metrics.gauge("aijd_collection_failed_sources", len(runs[0]["sources_failed"]) if runs else -1)
+    metrics.gauge("aijd_collection_last_run_timestamp_seconds",
+                  store.run_timestamp(runs[0]["finished_at"]) if runs else 0)
     return PlainTextResponse(metrics.render(), media_type="text/plain; version=0.0.4")
 
 

@@ -1,0 +1,17 @@
+groups:
+  - name: aijd
+    rules:
+      - alert: AIJDCollectionFailed
+        expr: aijd_collection_failed_sources > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'AI JD 最近一轮有 {{ $value }} 个来源采集异常'
+      - alert: AIJDCollectionStale
+        expr: (time() - aijd_collection_last_run_timestamp_seconds > 93600) or absent(aijd_collection_last_run_timestamp_seconds)
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'AI JD 超过 26 小时未采集或监控指标不可用'
