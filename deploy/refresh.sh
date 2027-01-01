@@ -14,8 +14,13 @@ export PYTHONIOENCODING=utf-8
 
 echo "=== $(date -Is) refresh start ==="
 
-# 1) 采集（失败不中断：部分源挂了也要出报表）
-"$PY" -m pipeline.collect || echo "!! collect 部分失败，继续"
+# 只有明确的部分成功才可继续。异常退出或全部失败不覆盖已发布站点。
+result=0
+"$PY" -m pipeline.collect || result=$?
+if [[ "$result" != 0 && "$result" != 10 ]]; then
+  echo "ALERT collect failed ($result), keeping previous site" >&2
+  exit "$result"
+fi
 
 # 2) 导出前端数据
 "$PY" -m pipeline.export
@@ -28,13 +33,19 @@ echo "=== $(date -Is) refresh start ==="
 if [[ -d "$AMEGOU_DIR/assets" ]]; then
   rsync -a --delete "$AMEGOU_DIR/assets/" "$APP_DIR/web/assets/"
 fi
-if [[ -d "$PUBLISH_DIR" ]]; then
-  rsync -a --delete --exclude '.git' "$APP_DIR/web/" "$PUBLISH_DIR/"
-fi
+[[ -d "$PUBLISH_DIR" ]] || { echo "ALERT missing publish directory" >&2; exit 1; }
+rsync -a --delete --exclude '.git' "$APP_DIR/web/" "$PUBLISH_DIR/"
 
 # 5) 备份 SQLite（first_seen 历史是唯一不可再生数据）
+umask 077
 mkdir -p "$APP_DIR/backups"
-sqlite3 "$APP_DIR/data/jd.sqlite3" ".backup '$APP_DIR/backups/jd-$(date +%F).sqlite3'"
+backup="$APP_DIR/backups/jd-$(date +%F).sqlite3"
+tmp="$(mktemp "$APP_DIR/backups/.jd-XXXXXXXX")"
+trap 'rm -f -- "$tmp"' EXIT
+sqlite3 "$APP_DIR/data/jd.sqlite3" ".backup '$tmp'"
+[[ "$(sqlite3 -readonly "$tmp" 'PRAGMA quick_check;')" == ok ]] || { echo "ALERT backup failed" >&2; exit 1; }
+mv -f -- "$tmp" "$backup"
 find "$APP_DIR/backups" -name 'jd-*.sqlite3' -mtime +30 -delete
 
-echo "=== $(date -Is) refresh done ==="
+echo "=== $(date -Is) refresh done (status=$result) ==="
+exit "$result"

@@ -63,51 +63,83 @@ def sync_companies() -> None:
 
 def upsert_jobs(jobs: list[dict], now: str) -> tuple[int, int]:
     """返回 (新增数, 变更数)。"""
-    new = changed = 0
     with connect() as conn:
-        for j in jobs:
-            pid = f"{j['company_slug']}:{j['job_id']}"
-            h = content_hash(j)
-            row = conn.execute("SELECT content_hash, status FROM postings WHERE id=?", (pid,)).fetchone()
-            locs = json.dumps(j.get("locations") or [], ensure_ascii=False)
-            if row is None:
+        return _upsert_jobs(conn, jobs, now)
+
+
+def _upsert_jobs(conn: sqlite3.Connection, jobs: list[dict], now: str) -> tuple[int, int]:
+    new = changed = 0
+    for j in jobs:
+        pid = f"{j['company_slug']}:{j['job_id']}"
+        h = content_hash(j)
+        row = conn.execute("SELECT content_hash, status FROM postings WHERE id=?", (pid,)).fetchone()
+        locs = json.dumps(j.get("locations") or [], ensure_ascii=False)
+        if row is None:
+            conn.execute(
+                "INSERT INTO postings(id,company_slug,source,job_id,title,department,locations,"
+                "workplace,employment_type,url,description,requirement,published_at,"
+                "first_seen,last_seen,content_hash,status) "
+                "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'open')",
+                (pid, j["company_slug"], j.get("source"), j.get("job_id"), j.get("title"),
+                 j.get("department"), locs, j.get("workplace"), j.get("employment_type"),
+                 j.get("url"), j.get("description"), j.get("requirement"),
+                 j.get("published_at"), now, now, h))
+            new += 1
+        else:
+            if row["content_hash"] != h:
+                changed += 1
                 conn.execute(
-                    "INSERT INTO postings(id,company_slug,source,job_id,title,department,locations,"
-                    "workplace,employment_type,url,description,requirement,published_at,"
-                    "first_seen,last_seen,content_hash,status) "
-                    "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'open')",
-                    (pid, j["company_slug"], j.get("source"), j.get("job_id"), j.get("title"),
-                     j.get("department"), locs, j.get("workplace"), j.get("employment_type"),
-                     j.get("url"), j.get("description"), j.get("requirement"),
-                     j.get("published_at"), now, now, h))
-                new += 1
+                    "UPDATE postings SET title=?,department=?,locations=?,workplace=?,"
+                    "employment_type=?,url=?,description=?,requirement=?,published_at=?,"
+                    "last_seen=?,content_hash=?,status='open',closed_at=NULL WHERE id=?",
+                    (j.get("title"), j.get("department"), locs, j.get("workplace"),
+                     j.get("employment_type"), j.get("url"), j.get("description"),
+                     j.get("requirement"), j.get("published_at"), now, h, pid))
             else:
-                if row["content_hash"] != h:
-                    changed += 1
-                    conn.execute(
-                        "UPDATE postings SET title=?,department=?,locations=?,workplace=?,"
-                        "employment_type=?,url=?,description=?,requirement=?,published_at=?,"
-                        "last_seen=?,content_hash=?,status='open',closed_at=NULL WHERE id=?",
-                        (j.get("title"), j.get("department"), locs, j.get("workplace"),
-                         j.get("employment_type"), j.get("url"), j.get("description"),
-                         j.get("requirement"), j.get("published_at"), now, h, pid))
-                else:
-                    conn.execute("UPDATE postings SET last_seen=?,status='open',closed_at=NULL WHERE id=?",
-                                 (now, pid))
+                conn.execute("UPDATE postings SET last_seen=?,status='open',closed_at=NULL WHERE id=?",
+                             (now, pid))
     return new, changed
 
 
 def close_missing(company_slug: str, seen_ids: set[str], now: str) -> int:
     """本轮未出现的岗位标记为关闭（缺席判定）。"""
-    closed = 0
     with connect() as conn:
-        rows = conn.execute(
-            "SELECT id FROM postings WHERE company_slug=? AND status='open'", (company_slug,)).fetchall()
-        for r in rows:
-            if r["id"] not in seen_ids:
-                conn.execute("UPDATE postings SET status='closed',closed_at=? WHERE id=?", (now, r["id"]))
-                closed += 1
+        return _close_missing(conn, company_slug, seen_ids, now)
+
+
+def _close_missing(conn: sqlite3.Connection, company_slug: str, seen_ids: set[str], now: str) -> int:
+    closed = 0
+    rows = conn.execute(
+        "SELECT id FROM postings WHERE company_slug=? AND status='open'", (company_slug,)).fetchall()
+    for r in rows:
+        if r["id"] not in seen_ids:
+            conn.execute("UPDATE postings SET status='closed',closed_at=? WHERE id=?", (now, r["id"]))
+            closed += 1
     return closed
+
+
+def apply_snapshot(slug: str, jobs: list[dict], now: str) -> tuple[int, int, int]:
+    """在同一个事务中验证单源快照、更新岗位并判定下线。"""
+    if not jobs:
+        raise ValueError("空快照，保留原岗位")
+    seen = set()
+    for job in jobs:
+        jid = str(job.get("job_id") or "").strip()
+        if (job.get("company_slug") != slug or jid != str(job.get("job_id"))
+                or jid.lower() in {"", "none", "null"}
+                or not (job.get("title") or "").strip()):
+            raise ValueError("岗位标识、公司或标题异常，保留原岗位")
+        seen.add(f"{slug}:{jid}")
+    with connect() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        previous = {r[0] for r in conn.execute(
+            "SELECT id FROM postings WHERE company_slug=? AND status='open'", (slug,))}
+        missing = len(previous - seen)
+        if previous and missing * 2 >= len(previous):
+            raise ValueError(f"原有 {len(previous)} 个岗位中缺失 {missing} 个，暂停更新该源")
+        new, changed = _upsert_jobs(conn, jobs, now)
+        closed = _close_missing(conn, slug, seen, now)
+        return new, changed, closed
 
 
 def record_run(started: str, finished: str, stats: dict) -> None:

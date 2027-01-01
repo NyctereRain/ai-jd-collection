@@ -15,6 +15,8 @@ _gauges: dict[str, float] = {}
 _started = time.time()
 
 HELP = {
+    "aijd_collection_failed_sources": "最近采集失败源数，无记录为 -1",
+    "aijd_collection_last_run_timestamp_seconds": "最近一次采集完成的 Unix 时间戳",
     "aijd_http_requests_total": "HTTP 请求数",
     "aijd_http_request_seconds_sum": "请求耗时累计（秒）",
     "aijd_refresh_total": "刷新任务次数",

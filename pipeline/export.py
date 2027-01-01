@@ -60,6 +60,8 @@ def iso_now() -> str:
 
 def main() -> None:
     rows = db.open_postings()
+    if not rows:
+        raise RuntimeError("没有有效在招岗位，保留已发布数据")
     jobs = [classify.enrich(r) for r in rows]
     now = dt.datetime.now(dt.UTC)
 
@@ -185,6 +187,9 @@ def main() -> None:
     last_run = {}
     if (config.DATA_DIR / "last_run.json").exists():
         last_run = json.loads((config.DATA_DIR / "last_run.json").read_text(encoding="utf-8"))
+        for source in last_run.get("sources", []):
+            if source.get("error"):
+                source["error"] = "本轮采集异常，暂未更新"
 
     meta = {
         "generated_at": iso_now(),

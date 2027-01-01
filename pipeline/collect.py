@@ -10,6 +10,8 @@ import traceback
 
 from . import config, db, net, sources
 
+PARTIAL = 10
+
 
 def NOW() -> str:
     return dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
@@ -37,11 +39,16 @@ def main(only: list[str] | None = None) -> int:
 
             # Moka 系（DeepSeek / Kimi）：列表只有标题，正文按需渲染并缓存
             if co["source"] == "moka":
+                with db.connect() as conn:
+                    saved = dict(conn.execute(
+                        "SELECT job_id, description FROM postings WHERE company_slug=? AND description<>''",
+                        (co["slug"],)))
+                for job in jobs:
+                    if not job.get("description"):
+                        job["description"] = saved.get(job["job_id"], "")
                 pending = [j for j in jobs if not j.get("description")]
                 got = 0
-                for j in pending:
-                    if got >= config.MAX_DETAILS_PER_RUN:
-                        break
+                for j in pending[:max(0, config.MAX_DETAILS_PER_RUN)]:
                     text = sources.fetch_moka_detail(co, j["job_id"], j["title"])
                     if text:
                         j["description"] = text
@@ -54,8 +61,7 @@ def main(only: list[str] | None = None) -> int:
             raw_dir.mkdir(parents=True, exist_ok=True)
             (raw_dir / f"{stamp}.json").write_text(
                 json.dumps(jobs, ensure_ascii=False, indent=1), encoding="utf-8")
-            new, changed = db.upsert_jobs(jobs, NOW())
-            closed = db.close_missing(co["slug"], {f"{j['company_slug']}:{j['job_id']}" for j in jobs}, NOW())
+            new, changed, closed = db.apply_snapshot(co["slug"], jobs, NOW())
             total_new += new
             total_changed += changed
             total_closed += closed
@@ -74,11 +80,17 @@ def main(only: list[str] | None = None) -> int:
     stats = dict(started=started, finished=finished, new=total_new, changed=total_changed,
                  closed=total_closed, sources=results, http=net.stats())
     db.record_run(started, finished, stats)
-    (config.DATA_DIR / "last_run.json").write_text(
-        json.dumps(stats, ensure_ascii=False, indent=2), encoding="utf-8")
+    path = config.DATA_DIR / "last_run.json"
+    tmp = path.with_suffix(f".{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(stats, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp.replace(path)
     print(f"\n总计：新增 {total_new} / 变更 {total_changed} / 关闭 {total_closed}；"
           f"HTTP {stats['http']}")
-    return 0 if all(r["ok"] for r in results) else 1
+    failed = [r["slug"] for r in results if not r["ok"]]
+    if failed or not results:
+        print(f"ALERT collect: failed={','.join(failed) or 'no-sources'}", file=sys.stderr)
+        return PARTIAL if len(failed) < len(results) else 1
+    return 0
 
 
 if __name__ == "__main__":

@@ -30,6 +30,8 @@ jobs:
         run: pip install ruff==0.17.7
       - name: Ruff check
         run: ruff check . --output-format=concise
+      - name: Validate refresh script
+        run: bash -n deploy/refresh.sh
 
   test:
     name: test (py${{ matrix.python-version }})

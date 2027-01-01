@@ -178,14 +178,10 @@ def fetch_tencent(company: dict) -> list[dict]:
 # ------------------------------------------------------------------ Alibaba
 def fetch_alibaba(company: dict) -> list[dict]:
     jar = http.cookiejar.CookieJar()
-    opener = urllib.request.build_opener(
-        urllib.request.HTTPCookieProcessor(jar),
-        urllib.request.ProxyHandler({"http": config.PROXY, "https": config.PROXY})
-        if config.PROXY_ENABLED else urllib.request.ProxyHandler({}),
-        urllib.request.HTTPSHandler(context=net._CTX),
-    )
+    home = "https://talent.alibaba.com/"
+    opener = net._opener(not net._should_direct(home), urllib.request.HTTPCookieProcessor(jar))
     opener.addheaders = [("User-Agent", config.USER_AGENT_MAC), ("Accept-Language", "zh-CN,zh;q=0.9")]
-    with opener.open("https://talent.alibaba.com/", timeout=config.TIMEOUT) as r:
+    with opener.open(home, timeout=config.TIMEOUT) as r:
         r.read(1000)
     xsrf = next((c.value for c in jar if c.name == "XSRF-TOKEN"), "")
     api = "https://talent.alibaba.com/position/search"
@@ -226,6 +222,8 @@ def fetch_alibaba(company: dict) -> list[dict]:
         page += 1
         if total and (page - 1) * config.PAGE_SIZE >= min(int(total), config.MAX_JOBS_PER_COMPANY):
             break
+    if total and len(out) < min(int(total), config.MAX_JOBS_PER_COMPANY):
+        raise ValueError("阿里招聘分页结果不完整")
     return out
 
 
@@ -378,7 +376,9 @@ def fetch_moka_detail(company: dict, job_id: str, title: str) -> str:
 
     cache = config.DATA_DIR / "details_cache" / company["slug"] / f"{job_id}.json"
     if cache.exists():
-        return _json.loads(cache.read_text(encoding="utf-8")).get("text", "")
+        cached = _json.loads(cache.read_text(encoding="utf-8")).get("text", "")
+        if cached:
+            return cached
     base = company.get("detail_base") or (company["careers"].split("#")[0] + "#/job/")
     try:
         page = render.dump_dom(base + job_id, wait_ms=9000, height=2200)
@@ -386,8 +386,9 @@ def fetch_moka_detail(company: dict, job_id: str, title: str) -> str:
     except Exception as e:                                      # noqa: BLE001
         print(f"    detail render failed {job_id}: {e}")
         text = ""
-    cache.parent.mkdir(parents=True, exist_ok=True)
-    cache.write_text(_json.dumps({"title": title, "text": text}, ensure_ascii=False), encoding="utf-8")
+    if text:
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        cache.write_text(_json.dumps({"title": title, "text": text}, ensure_ascii=False), encoding="utf-8")
     time.sleep(0.8)
     return text
 
