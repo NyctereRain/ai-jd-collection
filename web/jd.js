@@ -294,8 +294,8 @@
     $('#load-more').addEventListener('click', () => { state.shown += state.pageSize; paintJobs(); });
 
     document.addEventListener('keydown', (e) => {
+      if (drawer.open) return;
       if (e.key === '/' && document.activeElement !== $('#q')) { e.preventDefault(); $('#q').focus(); }
-      if (e.key === 'Escape') closeDrawer();
     });
   }
 
@@ -361,7 +361,7 @@
       const age = daysAgo(j.published_at);
       const isNew = age !== null && age <= 7;
       return `
-      <article class="job-card" data-id="${esc(j.id)}">
+      <article class="job-card" data-id="${esc(j.id)}" role="button" tabindex="0" aria-haspopup="dialog">
         <div class="job-top">
           <div class="logo">${esc(initial(j.company_cn, j.company))}</div>
           <span class="jc-company">${esc(j.company_cn)}</span>
@@ -382,13 +382,25 @@
       </article>`;
     }).join('');
 
-    $$('#job-grid .job-card').forEach(el => el.addEventListener('click', () => openJob(el.dataset.id)));
+    $$('#job-grid .job-card').forEach(el => {
+      el.addEventListener('click', () => {
+        el.focus({ preventScroll: true });
+        openJob(el.dataset.id);
+      });
+      el.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          el.click();
+        }
+      });
+    });
     const more = state.filtered.length > state.shown;
     $('#load-more').hidden = !more;
     if (more) $('#load-more').textContent = `加载更多（还有 ${num(state.filtered.length - state.shown)} 个）`;
   }
 
   /* ---------------------------------------------------------- 详情抽屉 */
+  const drawer = $('#drawer');
   async function loadDetails(company) {
     if (detailCache.has(company)) return detailCache.get(company);
     const p = fetch(`/data/details/${company}.json`).then(r => r.ok ? r.json() : {});
@@ -432,30 +444,23 @@
     $('#drawer-link').href = j.url || '#';
     $('#drawer-link').style.display = j.url ? '' : 'none';
     $('#drawer-footnote').textContent = `来源：${j.company_cn} 官方招聘`;
-    $('#drawer').hidden = false;
-    $('#drawer-backdrop').hidden = false;
-    document.body.style.overflow = 'hidden';
-    $('#drawer').scrollTop = 0;
-    $('#drawer-body').scrollTop = 0;
+    drawer.showModal();
+    $('#drawer-scroll').scrollTop = 0;
+    const target = $('#drawer-desc');
 
     loadDetails(j.company).then(map => {
       const d = map[j.id];
-      if (!d) return;
-      const target = $('#drawer-desc');
-      if (!target) return;
+      if (!d || !target.isConnected) return;
       target.innerHTML =
         (d.d ? `<h4>职位描述</h4><p>${esc(d.d)}</p>` : '') +
         (d.q ? `<h4>任职要求</h4><p>${esc(d.q)}</p>` : '');
     }).catch(() => {});
   }
 
-  function closeDrawer() {
-    $('#drawer').hidden = true;
-    $('#drawer-backdrop').hidden = true;
-    document.body.style.overflow = '';
-  }
-  $('#drawer-close').addEventListener('click', closeDrawer);
-  $('#drawer-backdrop').addEventListener('click', closeDrawer);
+  $('#drawer-close').addEventListener('click', () => drawer.close());
+  drawer.addEventListener('click', e => {
+    if (e.target === drawer && e.clientX < drawer.getBoundingClientRect().left) drawer.close();
+  });
 
   boot();
 })();
