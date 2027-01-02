@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI JD Collection · 头部 AI 公司招聘观察</title>
+<title>AI JD Collection</title>
 <meta name="description" content="采集头部 AI 公司公开招聘信息，解析为职能、级别、技能与地域，给出可筛选的市场结构视图。">
 <link rel="canonical" href="https://aijd.amegou.com/">
 <meta property="og:url" content="https://aijd.amegou.com/">
@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="/assets/tokens.css">
 <link rel="stylesheet" href="/assets/base.css">
 <link rel="stylesheet" href="/assets/components.css">
-<link rel="stylesheet" href="jd.css">
+<link rel="stylesheet" href="jd.css?v=mobile-2">
 </head>
 <body class="jd">
 
@@ -39,9 +39,7 @@
       <span id="freshness-text">加载中…</span>
     </p>
 
-    <h1 class="jd-hero__title" data-reveal>
-      看清 AI 公司<br><em>到底在招什么人</em>
-    </h1>
+    <h1 class="jd-hero__title" data-reveal>AI JD Collection</h1>
 
     <p class="lede jd-hero__lede" data-reveal>
       从 <span id="hero-companies">19</span> 家头部 AI 公司的招聘系统直接采集职位描述，
@@ -257,24 +255,28 @@
 </footer>
 
 <!-- 岗位详情抽屉 -->
-<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
-<aside class="drawer" id="drawer" hidden aria-modal="true" role="dialog" aria-label="岗位详情">
-  <div class="drawer-head">
-    <div>
+<dialog class="drawer" id="drawer" aria-labelledby="drawer-title">
+  <div class="drawer-toolbar">
+    <button type="button" id="drawer-close" autofocus>
+      <span aria-hidden="true">←</span> 返回列表
+    </button>
+    <span class="footnote">岗位详情</span>
+  </div>
+  <div class="drawer-scroll" id="drawer-scroll">
+    <div class="drawer-head">
       <p class="c-eyebrow" id="drawer-company">—</p>
       <h2 id="drawer-title">—</h2>
       <div class="drawer-tags" id="drawer-tags"></div>
     </div>
-    <button class="icon-btn" id="drawer-close" aria-label="关闭">✕</button>
+    <div class="drawer-body" id="drawer-body"></div>
   </div>
-  <div class="drawer-body" id="drawer-body"></div>
   <div class="drawer-foot">
     <a class="c-btn c-btn--accent" id="drawer-link" href="#" target="_blank" rel="noopener">前往官网投递 ↗</a>
     <span class="footnote" id="drawer-footnote"></span>
   </div>
-</aside>
+</dialog>
 
 <script src="/assets/base.js"></script>
-<script src="jd.js"></script>
+<script src="jd.js?v=mobile-2"></script>
 </body>
 </html>
